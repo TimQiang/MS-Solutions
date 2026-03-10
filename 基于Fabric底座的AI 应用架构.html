@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基于 Fabric 的 AI 双前端架构对比</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; }
+        
+        .transition-all { transition: all 0.3s ease; }
+        
+        /* Highlight Classes for Interaction */
+        .highlight-fabric { box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.4); transform: scale(1.01); border-color: #0d9488 !important; z-index: 10; }
+        .highlight-pbi { box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.4); transform: scale(1.02); border-color: #eab308 !important; z-index: 10; }
+        .highlight-copilot { box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.4); transform: scale(1.02); border-color: #3b82f6 !important; z-index: 10; }
+        .highlight-foundry { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.4); transform: scale(1.02); border-color: #6366f1 !important; z-index: 10; }
+
+        .bg-grid {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Animated flowing lines */
+        .flow-line-up {
+            stroke-dasharray: 6;
+            animation: flowUp 1s linear infinite;
+        }
+        @keyframes flowUp { to { stroke-dashoffset: -12; } }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="text-slate-800 min-h-screen p-4 md:p-8 bg-grid flex flex-col items-center">
+
+    <div class="max-w-6xl w-full mx-auto space-y-10">
+        
+        <!-- Header -->
+        <header class="text-center bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+            <div class="inline-flex items-center space-x-2 bg-slate-100 text-slate-700 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-4 border border-slate-200">
+                <span>架构选型指南</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
+                基于 Fabric 底座的 <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">AI 双引擎</span>架构
+            </h1>
+            <p class="text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                数据汇聚于 <strong>Fabric</strong>，展现于 <strong>Power BI</strong>。但在构建 AI 应用时，是选择低代码的 <strong>Copilot Studio</strong>，还是专业级的 <strong>Azure AI Foundry</strong>？一图看懂它们的集成方式与业务边界。
+            </p>
+        </header>
+
+        <!-- Visual Architecture Diagram -->
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-8 relative overflow-hidden">
+            
+            <!-- Top Layer: Frontends -->
+            <div class="flex flex-col md:flex-row justify-between gap-6 mb-8 relative z-10">
+                
+                <!-- 1. Copilot Studio -->
+                <div class="w-full md:w-1/3 bg-blue-50 border-2 border-blue-200 rounded-2xl p-5 text-center cursor-pointer transition-all hover:bg-blue-100 source-node" data-target="copilot-desc, fabric-base">
+                    <div class="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center text-2xl mx-auto mb-3 shadow-md">💬</div>
+                    <h3 class="font-bold text-blue-900 text-lg">Copilot Studio</h3>
+                    <div class="bg-blue-200 text-blue-800 text-[10px] px-2 py-1 rounded-full inline-block font-bold mb-2 uppercase tracking-wide">低代码 / 智能体</div>
+                    <p class="text-xs text-blue-700 leading-relaxed">对话式 AI 平台。让业务人员通过拖拽快速构建专属的问答机器人和执行器 Agent。</p>
+                </div>
+
+                <!-- 2. Power BI -->
+                <div class="w-full md:w-1/3 bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-5 text-center cursor-pointer transition-all hover:bg-yellow-100 source-node" data-target="pbi-desc, fabric-base">
+                    <div class="w-12 h-12 bg-yellow-500 text-white rounded-xl flex items-center justify-center text-2xl mx-auto mb-3 shadow-md">📊</div>
+                    <h3 class="font-bold text-yellow-900 text-lg">Power BI</h3>
+                    <div class="bg-yellow-200 text-yellow-800 text-[10px] px-2 py-1 rounded-full inline-block font-bold mb-2 uppercase tracking-wide">数据可视化</div>
+                    <p class="text-xs text-yellow-700 leading-relaxed">企业级展现大屏。作为人类洞察数据的最终出口，或作为 AI 预测结果的可视化载体。</p>
+                </div>
+
+                <!-- 3. AI Foundry -->
+                <div class="w-full md:w-1/3 bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 text-center cursor-pointer transition-all hover:bg-indigo-100 source-node" data-target="foundry-desc, fabric-base">
+                    <div class="w-12 h-12 bg-indigo-600 text-white rounded-xl flex items-center justify-center text-2xl mx-auto mb-3 shadow-md">🧠</div>
+                    <h3 class="font-bold text-indigo-900 text-lg">Azure AI Foundry</h3>
+                    <div class="bg-indigo-200 text-indigo-800 text-[10px] px-2 py-1 rounded-full inline-block font-bold mb-2 uppercase tracking-wide">专业代码 / 复杂 AI</div>
+                    <p class="text-xs text-indigo-700 leading-relaxed">专业级 AI 工作台。供算法工程师进行大模型微调、构建复杂的 RAG 架构与 Prompt Flow。</p>
+                </div>
+            </div>
+
+            <!-- Middle Layer: Connections (SVG) -->
+            <div class="hidden md:block h-24 relative z-0 -mt-10 -mb-4">
+                <svg width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none">
+                    <!-- Copilot to Fabric -->
+                    <path d="M 166 0 Q 166 50 500 100" fill="none" stroke="#3b82f6" stroke-width="4" class="flow-line-up" />
+                    <rect x="230" y="40" width="130" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd" />
+                    <text x="295" y="56" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">语义模型作知识库</text>
+
+                    <!-- PBI to Fabric -->
+                    <path d="M 500 0 L 500 100" fill="none" stroke="#eab308" stroke-width="4" class="flow-line-up" />
+                    <rect x="440" y="30" width="120" height="24" rx="4" fill="#fefce8" stroke="#fde047" />
+                    <text x="500" y="46" text-anchor="middle" fill="#854d0e" font-size="11" font-weight="bold">Direct Lake 直连</text>
+
+                    <!-- Foundry to Fabric -->
+                    <path d="M 833 0 Q 833 50 500 100" fill="none" stroke="#6366f1" stroke-width="4" class="flow-line-up" />
+                    <rect x="640" y="40" width="130" height="24" rx="4" fill="#eef2ff" stroke="#a5b4fc" />
+                    <text x="705" y="56" text-anchor="middle" fill="#312e81" font-size="11" font-weight="bold">OneLake 快捷挂载</text>
+                </svg>
+            </div>
+
+            <!-- Bottom Layer: Microsoft Fabric -->
+            <div id="fabric-base" class="w-full bg-teal-700 border-2 border-teal-800 rounded-3xl p-6 text-center text-white relative z-10 transition-all duration-300 shadow-lg">
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-900 text-teal-100 text-[10px] px-4 py-1 rounded-full font-bold tracking-widest uppercase border border-teal-700">
+                    统一数据底座 (Single Source of Truth)
+                </div>
+                <h2 class="text-3xl font-extrabold mb-2 mt-2 flex items-center justify-center">
+                    <svg class="w-8 h-8 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                    Microsoft Fabric (OneLake)
+                </h2>
+                <p class="text-teal-200 text-sm max-w-2xl mx-auto">
+                    所有业务数据在此清洗、整合并存储为 Delta Parquet 格式。<strong>一份数据 (One Copy)</strong>，无缝支撑上层的所有报表分析与 AI 模型调用，消除数据孤岛。
+                </p>
+                <div class="flex justify-center gap-4 mt-4">
+                    <span class="bg-teal-800/50 border border-teal-600 px-3 py-1 rounded text-xs">Data Engineering</span>
+                    <span class="bg-teal-800/50 border border-teal-600 px-3 py-1 rounded text-xs">Data Warehouse</span>
+                    <span class="bg-teal-800/50 border border-teal-600 px-3 py-1 rounded text-xs">Real-Time Intelligence</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Hint -->
+        <div class="text-center text-sm text-slate-400 flex justify-center items-center">
+            <svg class="w-4 h-4 mr-1 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+            提示：将鼠标悬停在上方三大前端模块，查看它们与 Fabric 底座的具体交互差异。
+        </div>
+
+        <!-- Deep Dive Comparison Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Copilot Description -->
+            <div id="copilot-desc" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300">
+                <h3 class="text-lg font-bold text-blue-800 mb-3 border-b border-blue-100 pb-2">Copilot Studio 工作机制</h3>
+                <ul class="space-y-3 text-sm text-slate-600">
+                    <li><strong class="text-slate-800">目标用户：</strong> 业务人员、平民开发者。</li>
+                    <li><strong class="text-slate-800">与 Fabric 协同：</strong> 
+                        在 Copilot Studio 中，可以直接将 Fabric 中的 <strong>Power BI 语义模型 (Semantic Model)</strong> 添加为 Agent 的“知识库”。
+                    </li>
+                    <li><strong class="text-slate-800">呈现效果：</strong> 用户在聊天框问“上个月华东区销售额多少？”，Copilot 会自动去查 Fabric 的数据，然后用自然语言把结果“说”出来，而不是一张图表。</li>
+                    <li><strong class="text-slate-800">核心卖点：</strong> 快！无需写代码，几天就能搭出一个能查企业底层数据的智能问答客服。</li>
+                </ul>
+            </div>
+
+            <!-- PBI Description -->
+            <div id="pbi-desc" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300">
+                <h3 class="text-lg font-bold text-yellow-800 mb-3 border-b border-yellow-100 pb-2">Power BI 工作机制</h3>
+                <ul class="space-y-3 text-sm text-slate-600">
+                    <li><strong class="text-slate-800">目标用户：</strong> 数据分析师、企业高管。</li>
+                    <li><strong class="text-slate-800">与 Fabric 协同：</strong> 
+                        Power BI 处于 Fabric 架构的最顶端。利用革命性的 <strong>Direct Lake</strong> 技术，它不需要再漫长地把数据导入内存，而是瞬间直读 OneLake 里的海量数据。
+                    </li>
+                    <li><strong class="text-slate-800">与 AI 协同：</strong> Power BI 仪表板不仅能看历史数据，还能无缝接入 AI Foundry 跑出来的预测结果（如客户流失概率），把 AI 的价值变成直观的柱状图。</li>
+                </ul>
+            </div>
+
+            <!-- Foundry Description -->
+            <div id="foundry-desc" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition-all duration-300">
+                <h3 class="text-lg font-bold text-indigo-800 mb-3 border-b border-indigo-100 pb-2">AI Foundry 工作机制</h3>
+                <ul class="space-y-3 text-sm text-slate-600">
+                    <li><strong class="text-slate-800">目标用户：</strong> 数据科学家、算法工程师。</li>
+                    <li><strong class="text-slate-800">与 Fabric 协同：</strong> 
+                        AI Foundry 可以通过 <strong>Shortcuts (快捷挂载)</strong> 原生连通 Fabric OneLake。AI 工程师不需要把几 TB 的数据搬运出来，就能直接在 Foundry 里面读取 Fabric 数据进行大模型微调训练、或建立复杂的向量数据库检索。
+                    </li>
+                    <li><strong class="text-slate-800">核心卖点：</strong> 深度定制！如果 Copilot Studio 满足不了复杂的业务逻辑，或者需要自己编排 Prompt Flow、评估大模型准确率，就必须上 AI Foundry。</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- Sales Pitch Conclusion -->
+        <div class="bg-slate-900 rounded-2xl p-8 text-white shadow-xl flex flex-col md:flex-row items-center gap-6">
+            <div class="text-5xl">💡</div>
+            <div>
+                <h3 class="text-xl font-bold mb-2">给客户的最佳选型建议 (Sales Pitch)</h3>
+                <p class="text-slate-300 text-sm leading-relaxed mb-3">
+                    “无论您想在前端做什么花样的 AI，**第一步都是要把底层的 Fabric（OneLake）建好**。数据不统一，AI 都是空中楼阁。”
+                </p>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    “等数据底座建好了：如果您想<span class="text-blue-300 font-bold">快速上线一个内部员工的问答机器人</span>，我们用 <strong>Copilot Studio</strong> 连过去；如果您有专业团队，想<span class="text-indigo-300 font-bold">做一个极其复杂的、懂您行业黑话的专属大模型应用</span>，我们用 <strong>Azure AI Foundry</strong> 去接 Fabric。它们不冲突，都是一套底座！”
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Interactivity Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sourceNodes = document.querySelectorAll('.source-node');
+            
+            sourceNodes.forEach(node => {
+                node.addEventListener('mouseenter', () => {
+                    const targetsAttr = node.getAttribute('data-target');
+                    if (!targetsAttr) return;
+                    
+                    const targetIds = targetsAttr.split(',');
+                    
+                    targetIds.forEach(id => {
+                        const targetIdStr = id.trim();
+                        const targetElement = document.getElementById(targetIdStr);
+                        if (targetElement) {
+                            // Apply specific highlights based on the target
+                            if (targetIdStr === 'copilot-desc') {
+                                targetElement.classList.add('highlight-copilot');
+                            } else if (targetIdStr === 'pbi-desc') {
+                                targetElement.classList.add('highlight-pbi');
+                            } else if (targetIdStr === 'foundry-desc') {
+                                targetElement.classList.add('highlight-foundry');
+                            } else if (targetIdStr === 'fabric-base') {
+                                targetElement.classList.add('highlight-fabric');
+                            }
+                        }
+                    });
+                });
+
+                node.addEventListener('mouseleave', () => {
+                    const targetsAttr = node.getAttribute('data-target');
+                    if (!targetsAttr) return;
+                    
+                    const targetIds = targetsAttr.split(',');
+                    
+                    targetIds.forEach(id => {
+                        const targetIdStr = id.trim();
+                        const targetElement = document.getElementById(targetIdStr);
+                        if (targetElement) {
+                            targetElement.classList.remove('highlight-copilot', 'highlight-pbi', 'highlight-foundry', 'highlight-fabric');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

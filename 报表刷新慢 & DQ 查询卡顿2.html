@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power BI 性能瓶颈深度解析 - Fabric vs 传统架构</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8edf3 100%);
+            color: #1e293b;
+            line-height: 1.6;
+            padding: clamp(1rem, 5vw, 2.5rem);
+        }
+        
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+        
+        /* 容器 */
+        .container { max-width: 1400px; margin: auto; }
+        
+        /* 头部 */
+        header {
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+        
+        header h1 {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            color: #64748b;
+            font-size: clamp(0.875rem, 2vw, 1.125rem);
+        }
+        
+        /* 三大瓶颈速览区域 */
+        .bottleneck-overview {
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .overview-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .overview-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .bottleneck-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .bottleneck-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.75rem;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bottleneck-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .bottleneck-card:hover {
+            border-color: #ef4444;
+            box-shadow: 0 10px 30px -5px rgba(239, 68, 68, 0.2);
+            transform: translateY(-4px);
+        }
+        
+        .bottleneck-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .bottleneck-card.active {
+            border-color: #ef4444;
+            box-shadow: 0 15px 40px -10px rgba(239, 68, 68, 0.3);
+            transform: translateY(-6px);
+        }
+        
+        .bottleneck-card.active::before {
+            transform: scaleX(1);
+        }
+        
+        .bottleneck-number {
+            display: inline-flex;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            color: #dc2626;
+            border-radius: 8px;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .bottleneck-card h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        
+        .bottleneck-card p {
+            font-size: 0.875rem;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .performance-impact {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+        
+        .impact-before {
+            color: #16a34a;
+        }
+        
+        .impact-arrow {
+            color: #dc2626;
+            font-size: 1.125rem;
+        }
+        
+        .impact-after {
+            color: #dc2626;
+        }
+        
+        /* 图例 */
+        .legend {
+            display: flex;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+        }
+        
+        .badge-danger {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        
+        .badge-success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* 两栏布局 */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        
+        @media (min-width: 1024px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .icon-traditional {
+            background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+            color: white;
+        }
+        
+        .icon-fabric {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        
+        .column-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        /* 步骤卡片 */
+        .step-card {
+            position: relative;
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .step-card:hover {
+            border-color: #ef4444;
+            box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .step-card.active {
+            border-color: #22c55e;
+            box-shadow: 0 10px 30px -3px rgba(34, 197, 94, 0.3);
+            transform: translateY(-4px);
+        }
+        
+        .step-card::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: calc(100% + 1.5rem);
+            width: 2px;
+            height: 1.5rem;
+            background: linear-gradient(to bottom, #cbd5e1, transparent);
+            transform: translateX(-50%);
+        }
+        
+        .step-card:last-child::after {
+            display: none;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #334155;
+            font-size: 0.9375rem;
+        }
+        
+        .step-tag {
+            font-size: 0.625rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .tag-normal {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        
+        .tag-danger {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        
+        .step-content {
+            font-size: 0.8125rem;
+            color: #64748b;
+            line-height: 1.6;
+        }
+        
+        .step-content strong {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        
+        /* 高风险动画 */
+        .high-risk {
+            animation: pulseRed 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulseRed {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+            }
+        }
+        
+        /* Fabric 卡片 */
+        .fabric-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid transparent;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        
+        .fabric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .fabric-card.highlighted {
+            border-color: #22c55e;
+            box-shadow: 0 4px 6px rgba(34, 197, 94, 0.1), 0 20px 40px -10px rgba(34, 197, 94, 0.2);
+            transform: translateY(-6px);
+        }
+        
+        .fabric-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .fabric-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .icon-green {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+        }
+        
+        .icon-blue {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        }
+        
+        .icon-purple {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+        }
+        
+        .fabric-title {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .fabric-subtitle {
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .subtitle-green { color: #16a34a; }
+        .subtitle-blue { color: #2563eb; }
+        .subtitle-purple { color: #9333ea; }
+        
+        .fabric-content {
+            color: #475569;
+            font-size: 0.9375rem;
+            line-height: 1.7;
+        }
+        
+        .code-tag {
+            background: #f1f5f9;
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+        
+        /* 结论卡片 */
+        .conclusion {
+            background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 50px -10px rgba(59, 130, 246, 0.4);
+        }
+        
+        .conclusion h4 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .conclusion p {
+            color: #dbeafe;
+            font-size: 0.9375rem;
+            line-height: 1.7;
+        }
+        
+        /* 销售话术 */
+        .sales-tips {
+            margin-top: 3rem;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            color: #cbd5e1;
+        }
+        
+        .sales-tips h5 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .tips-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            .tips-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        .tip {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.25rem;
+            border-radius: 12px;
+            border-left: 4px solid;
+        }
+        
+        .tip-import { border-color: #3b82f6; }
+        .tip-dq { border-color: #f59e0b; }
+        
+        .tip-label {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .label-blue { color: #60a5fa; }
+        .label-amber { color: #fbbf24; }
+        
+        /* 动画 */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 响应式优化 */
+        @media (max-width: 640px) {
+            .fabric-card { padding: 1.5rem; }
+            .fabric-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.5rem;
+            }
+            .conclusion { padding: 1.75rem; }
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header>
+            <h1>为什么你的报表会"卡顿"?</h1>
+            <p>深度解析传统架构瓶颈 vs Microsoft Fabric 技术革新</p>
+        </header>
+        
+        <!-- 三大性能瓶颈速览 -->
+        <section class="bottleneck-overview">
+            <div class="overview-title">
+                <div class="overview-icon">⚠️</div>
+                <h2>三大性能瓶颈速览</h2>
+            </div>
+            
+            <div class="bottleneck-cards">
+                <div class="bottleneck-card" data-bottleneck="gateway">
+                    <div class="bottleneck-number">1</div>
+                    <h3>数据网关(Gateway)窄瓶颈</h3>
+                    <p>数据必须从本地数据库通过网关爬上云端,随着数据量增加,网关带宽会像早高峰的单行道一样拥堵</p>
+                    <div class="performance-impact">
+                        <span class="impact-before">10分钟</span>
+                        <span class="impact-arrow">→</span>
+                        <span class="impact-after">2小时</span>
+                    </div>
+                </div>
+                
+                <div class="bottleneck-card" data-bottleneck="translation">
+                    <div class="bottleneck-number">2</div>
+                    <h3>"翻译官"的逻辑损耗</h3>
+                    <p>拖动报表切片时,Power BI引擎将DAX翻译成SQL发送给数据库。复杂公式生成的SQL极其臃肿,数据库根本跑不动</p>
+                    <div class="performance-impact">
+                        <span class="impact-before">秒级响应</span>
+                        <span class="impact-arrow">→</span>
+                        <span class="impact-after">持续转圈</span>
+                    </div>
+                </div>
+                
+                <div class="bottleneck-card" data-bottleneck="memory">
+                    <div class="bottleneck-number">3</div>
+                    <h3>内存与I/O的冲突</h3>
+                    <p>报表数据量达到几千万甚至上亿行时,普通Power BI Pro容量内存限制变得捉襟见肘。频繁的内存溢出导致响应极慢</p>
+                    <div class="performance-impact">
+                        <span class="impact-before">流畅交互</span>
+                        <span class="impact-arrow">→</span>
+                        <span class="impact-after">前端假死</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 图例 -->
+        <div class="legend">
+            <span class="badge badge-danger">
+                <span class="pulse-dot"></span> 延迟风险点
+            </span>
+            <span class="badge badge-success">
+                <span class="pulse-dot"></span> Fabric 优化路径
+            </span>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="grid">
+            <!-- 左侧:传统架构 -->
+            <section>
+                <div class="column-header">
+                    <div class="icon-box icon-traditional">T</div>
+                    <h2>传统模式:慢在哪里?</h2>
+                </div>
+                
+                <div class="step-card" data-target="storage" data-type="gateway">
+                    <div class="step-header">
+                        <h3 class="step-title">1. 原始数据库(SQL/ERP)</h3>
+                        <span class="step-tag tag-normal">I/O层</span>
+                    </div>
+                    <p class="step-content">
+                        <strong>瓶颈点:</strong> 并发查询限制。DirectQuery模式下大量SQL请求超过数据库连接池上限,产生队列排队。
+                    </p>
+                </div>
+                
+                <div class="step-card high-risk" data-target="transfer" data-type="gateway">
+                    <div class="step-header">
+                        <h3 class="step-title">2. 数据网关 & 网络传输</h3>
+                        <span class="step-tag tag-danger">高延迟区域</span>
+                    </div>
+                    <p class="step-content">
+                        <strong>瓶颈点:</strong> 物理距离与网关带宽。数GB数据必须通过窄带宽网关"爬"上云端,导致刷新以"小时"计。<strong>传统Import刷新从10分钟延长到2小时。</strong>
+                    </p>
+                </div>
+                
+                <div class="step-card" data-target="engine" data-type="translation">
+                    <div class="step-header">
+                        <h3 class="step-title">3. 引擎转换(DAX → SQL)</h3>
+                        <span class="step-tag tag-normal">逻辑层</span>
+                    </div>
+                    <p class="step-content">
+                        <strong>瓶颈点:</strong> DirectQuery模式特有。复杂DAX公式被翻译成低效的长SQL,数据库执行这些非优化查询极慢,<strong>导致界面持续转圈。</strong>
+                    </p>
+                </div>
+                
+                <div class="step-card high-risk" data-target="conclusion" data-type="memory">
+                    <div class="step-header">
+                        <h3 class="step-title">4. 内存模型加载</h3>
+                        <span class="step-tag tag-danger">内存瓶颈</span>
+                    </div>
+                    <p class="step-content">
+                        <strong>瓶颈点:</strong> 数据量超出容量。Import模式需将所有数据加载进内存。数据量过大会触发交换区,<strong>导致前端渲染假死。</strong>
+                    </p>
+                </div>
+            </section>
+            
+            <!-- 右侧:Fabric方案 -->
+            <section>
+                <div class="column-header">
+                    <div class="icon-box icon-fabric">F</div>
+                    <h2>Fabric Direct Lake:快在哪里?</h2>
+                </div>
+                
+                <div class="fabric-card" id="storage" data-solves="gateway">
+                    <div class="fabric-header">
+                        <div class="fabric-icon icon-green">🧊</div>
+                        <div>
+                            <h3 class="fabric-title">OneLake + Parquet</h3>
+                            <div class="fabric-subtitle subtitle-green">物理消除数据复制</div>
+                        </div>
+                    </div>
+                    <p class="fabric-content">
+                        数据以开放的 <span class="code-font code-tag">Delta Parquet</span> 格式存储。Fabric内部不需要将数据"从A搬运到B",<strong>从根本上消除了ETL刷新的物理延迟。</strong>网关瓶颈彻底消失,刷新时间从小时级降至分钟级。
+                    </p>
+                </div>
+                
+                <div class="fabric-card" id="engine" data-solves="translation">
+                    <div class="fabric-header">
+                        <div class="fabric-icon icon-blue">⚡</div>
+                        <div>
+                            <h3 class="fabric-title">Direct Lake 引擎</h3>
+                            <div class="fabric-subtitle subtitle-blue">跳过SQL翻译层</div>
+                        </div>
+                    </div>
+                    <p class="fabric-content">
+                        Power BI引擎直接从OneLake读取列式数据。<strong>不再需要将DAX翻译成SQL传给数据库</strong>,性能媲美内存模式,却拥有实时性的灵魂。从"雇佣翻译官隔空对话"变成"直接阅读原始文档",<strong>速度提升是量级上的。</strong>
+                    </p>
+                </div>
+                
+                <div class="fabric-card" id="transfer" data-solves="memory">
+                    <div class="fabric-header">
+                        <div class="fabric-icon icon-purple">✨</div>
+                        <div>
+                            <h3 class="fabric-title">V-Order 极致压缩</h3>
+                            <div class="fabric-subtitle subtitle-purple">为分析而生的排序</div>
+                        </div>
+                    </div>
+                    <p class="fabric-content">
+                        Fabric会对数据进行 <span class="code-font code-tag">V-Order</span> 排序优化,极大地提高了数据扫描速度。<strong>配合按需加载机制,几亿行数据的聚合在毫秒内完成</strong>,彻底解决内存限制问题。
+                    </p>
+                </div>
+                
+                <div class="conclusion" id="conclusion">
+                    <h4>
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        结论:告别"刷新中..."
+                    </h4>
+                    <p>
+                        Fabric解决的不是"报表渲染",而是"数据供给"。通过 <strong>Direct Lake</strong>,我们将传统报表从"串行等待"升级到了"并发直连",彻底解决了海量数据下的性能焦虑。
+                    </p>
+                </div>
+            </section>
+        </div>
+        
+        <!-- 销售话术建议 -->
+        <section class="sales-tips">
+            <h5>
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"></path></svg>
+                针对性能问题的销售话术建议
+            </h5>
+            
+            <div class="tips-grid">
+                <div class="tip tip-import">
+                    <span class="tip-label label-blue">针对 Import 慢:</span>
+                    "您现在的刷新慢,本质是因为数据在做'跨省搬运'。Fabric的Direct Lake让数据'就地分析',省去了搬运的时间。原本2小时的刷新,现在可能只需要几分钟。"
+                </div>
+                
+                <div class="tip tip-dq">
+                    <span class="tip-label label-amber">针对 DirectQuery 卡:</span>
+                    "DirectQuery的卡顿通常是数据库'听不懂'复杂的DAX翻译。Fabric的Direct Lake引擎直接读文件,不再需要翻译,响应速度提升百倍,用户体验从'转圈等待'变成'即点即现'。"
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <script>
+        // 交互逻辑:悬停/点击传统架构卡片,高亮对应Fabric方案
+        document.addEventListener('DOMContentLoaded', () => {
+            // 顶部瓶颈卡片交互
+            const bottleneckCards = document.querySelectorAll('.bottleneck-card');
+            const stepCards = document.querySelectorAll('.step-card');
+            const fabricCards = document.querySelectorAll('.fabric-card, .conclusion');
+            
+            bottleneckCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const bottleneckType = card.dataset.bottleneck;
+                    
+                    // 移除所有高亮
+                    bottleneckCards.forEach(c => c.classList.remove('active'));
+                    stepCards.forEach(c => c.classList.remove('active'));
+                    fabricCards.forEach(c => c.classList.remove('highlighted'));
+                    
+                    // 添加高亮
+                    card.classList.add('active');
+                    
+                    // 高亮对应的步骤卡片
+                    stepCards.forEach(step => {
+                        if (step.dataset.type === bottleneckType) {
+                            step.classList.add('active');
+                        }
+                    });
+                    
+                    // 高亮对应的Fabric方案
+                    fabricCards.forEach(fabric => {
+                        if (fabric.dataset.solves === bottleneckType || 
+                            (bottleneckType === 'memory' && fabric.id === 'conclusion')) {
+                            fabric.classList.add('highlighted');
+                        }
+                    });
+                    
+                    // 移动端滚动到对应位置
+                    if (window.innerWidth < 1024) {
+                        const firstHighlighted = document.querySelector('.fabric-card.highlighted, .conclusion.highlighted');
+                        if (firstHighlighted) {
+                            firstHighlighted.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }
+                });
+            });
+            
+            // 传统架构步骤卡片交互
+            stepCards.forEach(card => {
+                // 鼠标悬停
+                card.addEventListener('mouseenter', () => {
+                    const targetId = card.dataset.target;
+                    const targetCard = document.getElementById(targetId);
+                    
+                    if (targetCard) {
+                        card.classList.add('active');
+                        targetCard.classList.add('highlighted');
+                    }
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    const targetId = card.dataset.target;
+                    const targetCard = document.getElementById(targetId);
+                    
+                    if (targetCard) {
+                        card.classList.remove('active');
+                        targetCard.classList.remove('highlighted');
+                    }
+                });
+                
+                // 点击(移动端)
+                card.addEventListener('click', () => {
+                    const targetId = card.dataset.target;
+                    const targetCard = document.getElementById(targetId);
+                    
+                    // 移除其他高亮
+                    stepCards.forEach(c => c.classList.remove('active'));
+                    fabricCards.forEach(c => c.classList.remove('highlighted'));
+                    
+                    // 添加高亮
+                    card.classList.add('active');
+                    if (targetCard) {
+                        targetCard.classList.add('highlighted');
+                    }
+                    
+                    // 移动端滚动到目标
+                    if (window.innerWidth < 1024 && targetCard) {
+                        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

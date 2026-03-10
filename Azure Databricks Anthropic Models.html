@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Databricks + Anthropic Claude 集成指南</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: clamp(1rem, 5vw, 3rem);
+        }
+        
+        /* Hero 区域 */
+        .hero {
+            background: linear-gradient(135deg, #0078D4 0%, #8B5CF6 50%, #D97706 100%);
+            color: white;
+            border-radius: 24px;
+            padding: 4rem 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 120, 212, 0.3);
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            opacity: 0.95;
+            margin-bottom: 2rem;
+        }
+        
+        .hero-badges {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 架构流程图 */
+        .architecture {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .arch-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .flow-diagram {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            align-items: center;
+            position: relative;
+        }
+        
+        .flow-box {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid #cbd5e1;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .flow-box:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 120, 212, 0.15);
+            border-color: #0078D4;
+        }
+        
+        .flow-box.highlight-azure {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            border-color: #0078D4;
+        }
+        
+        .flow-box.highlight-claude {
+            background: linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%);
+            border-color: #8B5CF6;
+        }
+        
+        .flow-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .flow-title {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .flow-desc {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        
+        .arrow-right {
+            position: absolute;
+            right: -2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: #8B5CF6;
+            animation: slideArrow 2s infinite;
+        }
+        
+        @keyframes slideArrow {
+            0%, 100% { transform: translateY(-50%) translateX(0); }
+            50% { transform: translateY(-50%) translateX(10px); }
+        }
+        
+        @media (max-width: 768px) {
+            .arrow-right {
+                display: none;
+            }
+        }
+        
+        /* 实施步骤 */
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #0078D4 0%, #8B5CF6 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .steps-container {
+            margin-bottom: 3rem;
+        }
+        
+        .step-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .step-card.active {
+            border-color: #8B5CF6;
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.15);
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .step-header:hover {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        }
+        
+        .step-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .step-number {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+        
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .expand-icon {
+            font-size: 1.5rem;
+            color: #8B5CF6;
+            transition: transform 0.3s ease;
+        }
+        
+        .step-card.active .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .step-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        
+        .step-card.active .step-content {
+            max-height: 2000px;
+        }
+        
+        .step-content-inner {
+            padding: 2rem;
+        }
+        
+        .step-description {
+            color: #475569;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+        
+        /* 代码块 */
+        .code-block {
+            position: relative;
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }
+        
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .code-lang {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .copy-btn {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .copy-btn:hover {
+            background: #64748b;
+        }
+        
+        .copy-btn.copied {
+            background: #10B981;
+        }
+        
+        pre {
+            margin: 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+        
+        .code-keyword {
+            color: #c792ea;
+        }
+        
+        .code-string {
+            color: #c3e88d;
+        }
+        
+        .code-function {
+            color: #82aaff;
+        }
+        
+        .code-comment {
+            color: #546e7a;
+            font-style: italic;
+        }
+        
+        /* 提示框 */
+        .tip-box {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border-left: 4px solid #D97706;
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+        
+        .tip-title {
+            font-weight: 700;
+            color: #92400E;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .tip-content {
+            color: #78350F;
+            font-size: 0.9375rem;
+        }
+        
+        /* 企业场景案例 */
+        .scenarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .scenario-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .scenario-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #8B5CF6;
+        }
+        
+        .scenario-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .scenario-finance .scenario-icon {
+            background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+        }
+        
+        .scenario-manufacturing .scenario-icon {
+            background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
+        }
+        
+        .scenario-retail .scenario-icon {
+            background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+        }
+        
+        .scenario-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1rem;
+        }
+        
+        .scenario-desc {
+            color: #64748b;
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+        
+        .scenario-points {
+            list-style: none;
+        }
+        
+        .scenario-points li {
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            position: relative;
+            color: #475569;
+            font-size: 0.9375rem;
+        }
+        
+        .scenario-points li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #10B981;
+            font-weight: 700;
+        }
+        
+        /* 对比表格 */
+        .comparison-table {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            color: #475569;
+        }
+        
+        tr:hover {
+            background: #f8fafc;
+        }
+        
+        .check-icon {
+            color: #10B981;
+            font-weight: 700;
+        }
+        
+        .cross-icon {
+            color: #EF4444;
+        }
+        
+        /* 销售话术卡 */
+        .sales-script {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            color: white;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .script-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .script-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #8B5CF6;
+            backdrop-filter: blur(10px);
+        }
+        
+        .script-label {
+            color: #D97706;
+            font-weight: 700;
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .script-text {
+            color: #cbd5e1;
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+        
+        .script-text strong {
+            color: white;
+            font-weight: 700;
+        }
+        
+        /* 核心价值 */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .value-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .value-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(139, 92, 246, 0.15);
+        }
+        
+        .value-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .value-title {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .value-desc {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        
+        /* 动画 */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:TimeCompleted msdt:dt="string">2026-03-02T03:55:24Z</mso:TimeCompleted>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Tim Qiang</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+    <div class="container">
+        <!-- Hero 区域 -->
+        <div class="hero">
+            <h1>Azure Databricks + Anthropic Claude</h1>
+            <p class="hero-subtitle">企业数据 + Claude AI = 零搬运的智能决策</p>
+            <div class="hero-badges">
+                <span class="badge">🔒 数据不出 Databricks</span>
+                <span class="badge">🎯 Unity Catalog 原生治理</span>
+                <span class="badge">🚀 混合推理模式</span>
+                <span class="badge">🤖 企业级 AI Agent</span>
+            </div>
+        </div>
+        
+        <!-- 架构流程图 -->
+        <div class="architecture">
+            <h2 class="arch-title">🏗️ 技术架构流程</h2>
+            <div class="flow-diagram">
+                <div class="flow-box">
+                    <div class="flow-icon">💾</div>
+                    <div class="flow-title">企业数据</div>
+                    <div class="flow-desc">ADLS / Delta Lake<br>Unity Catalog</div>
+                    <span class="arrow-right">→</span>
+                </div>
+                
+                <div class="flow-box highlight-azure">
+                    <div class="flow-icon">⚡</div>
+                    <div class="flow-title">Azure Databricks</div>
+                    <div class="flow-desc">SQL / Python / Spark<br>数据治理 + 权限</div>
+                    <span class="arrow-right">→</span>
+                </div>
+                
+                <div class="flow-box highlight-claude">
+                    <div class="flow-icon">🧠</div>
+                    <div class="flow-title">Claude Model</div>
+                    <div class="flow-desc">Opus 4 / Sonnet 4<br>混合推理模式</div>
+                    <span class="arrow-right">→</span>
+                </div>
+                
+                <div class="flow-box">
+                    <div class="flow-icon">🤖</div>
+                    <div class="flow-title">AI Agent</div>
+                    <div class="flow-desc">业务洞察 / 自动化<br>BI Copilot</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 7步实施指南 -->
+        <div class="steps-container">
+            <div class="section-title">
+                <div class="section-icon">📋</div>
+                <h2>完整实施步骤</h2>
+            </div>
+            
+            <!-- Step 1 -->
+            <div class="step-card">
+                <div class="step-header" onclick="toggleStep(this)">
+                    <div class="step-left">
+                        <div class="step-number">1</div>
+                        <div class="step-title">创建 Premium 级 Azure Databricks 工作区</div>
+                    </div>
+                    <div class="expand-icon">▼</div>
+                </div>
+                <div class="step-content">
+                    <div class="step-content-inner">
+                        <p class="step-description">
+                            只有 Premium 定价层支持 Model Serving 功能,这是部署 Claude 模型的前提条件。
+                        </p>
+                        
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">Azure Portal 操作</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre>1. 登录 Azure Portal
+2. Create Resource → Azure Databricks
+3. Pricing Tier: <span class="code-keyword">Premium</span> (支持 Model Serving)
+4. 启用 Unity Catalog
+5. 完成创建</pre>
+                        </div>
+                        
+                        <div class="tip-box">
+                            <div class="tip-title">💡 关键提示</div>
+                            <div class="tip-content">
+                                Standard 版本不支持 Foundation Models,必须使用 Premium 版本。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="step-card">
+                <div class="step-header" onclick="toggleStep(this)">
+                    <div class="step-left">
+                        <div class="step-number">2</div>
+                        <div class="step-title">进入 Model Serving 并找到 Claude 模型</div>
+                    </div>
+                    <div class="expand-icon">▼</div>
+                </div>
+                <div class="step-content">
+                    <div class="step-content-inner">
+                        <p class="step-description">
+                            Databricks 已将 Claude 模型预集成到 Foundation Models 目录中。
+                        </p>
+                        
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">导航路径</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre>Databricks Workspace → 左侧导航栏
+→ Machine Learning
+→ Foundation Models
+→ 搜索: <span class="code-string">"databricks-claude-3-5-sonnet"</span></pre>
+                        </div>
+                        
+                        <div class="tip-box">
+                            <div class="tip-title">🎯 可用模型版本</div>
+                            <div class="tip-content">
+                                <strong>Claude 3.5 Sonnet:</strong> 平衡性能与成本<br>
+                                <strong>Claude Opus 4:</strong> 最强推理能力(适合复杂任务)<br>
+                                <strong>Claude Sonnet 4:</strong> 大规模部署最佳选择
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="step-card">
+                <div class="step-header" onclick="toggleStep(this)">
+                    <div class="step-left">
+                        <div class="step-number">3</div>
+                        <div class="step-title">部署 Claude Model Endpoint</div>
+                    </div>
+                    <div class="expand-icon">▼</div>
+                </div>
+                <div class="step-content">
+                    <div class="step-content-inner">
+                        <p class="step-description">
+                            创建一个持久化的推理端点,供所有 Notebook 和应用调用。
+                        </p>
+                        
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">部署配置</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre>1. 点击 Foundation Model → Claude 3.5 Sonnet
+2. 点击 <span class="code-keyword">"Create Serving Endpoint"</span>
+3. Endpoint Name: <span class="code-string">claude-enterprise-agent</span>
+4. Compute Size: Small (根据并发需求调整)
+5. 点击 <span class="code-keyword">Create</span></pre>
+                        </div>
+                        
+                        <div class="tip-box">
+                            <div class="tip-title">⏱️ 部署时间</div>
+                            <div class="tip-content">
+                                Endpoint 部署通常需要 3-5 分钟,部署完成后状态显示为 "Ready"。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 4 -->
+            <div class="step-card">
+                <div class="step-header" onclick="toggleStep(this)">
+                    <div class="step-left">
+                        <div class="step-number">4</div>
+                        <div class="step-title">在 Notebook 中调用 Claude</div>
+                    </div>
+                    <div class="expand-icon">▼</div>
+                </div>
+                <div class="step-content">
+                    <div class="step-content-inner">
+                        <p class="step-description">
+                            使用 Anthropic SDK 或 REST API 调用已部署的 Claude 端点。
+                        </p>
+                        
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">Python</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><span class="code-comment"># 1. 安装 SDK</span>
+<span class="code-keyword">%pip install</span> anthropic
+
+<span class="code-comment"># 2. 调用 Claude Endpoint</span>
+<span class="code-keyword">import</span> requests
+<span class="code-keyword">import</span> json
+
+endpoint = <span class="code-string">"https://&lt;workspace&gt;.cloud.databricks.com/serving-endpoints/claude-enterprise-agent/invocations"</span>
+
+headers = {
+    <span class="code-string">"Authorization"</span>: <span class="code-string">f"Bearer {dbutils.secrets.get('scope', 'databricks-token')}"</span>,
+    <span class="code-string">"Content-Type"</span>: <span class="code-string">"application/json"</span>
+}
+
+data = {
+    <span class="code-string">"messages"</span>: [
+        {<span class="code-string">"role"</span>: <span class="code-string">"user"</span>, <span class="code-string">"content"</span>: <span class="code-string">"分析Q1季度销售趋势"</span>}
+    ],
+    <span class="code-string">"max_tokens"</span>: 1000
+}
+
+response = requests.<span class="code-function">post</span>(endpoint, headers=headers, data=json.<span class="code-function">dumps</span>(data))
+<span class="code-function">print</span>(response.<span class="code-function">json</span>())</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 5 -->
+            <div class="step-card">
+                <div class="step-header" onclick="toggleStep(this)">
+                    <div class="step-left">
+                        <div class="step-number">5</div>
+                        <div class="step-title">让 Claude 访问企业数据</div>
+                    </div>
+                    <div class="expand-icon">▼</div>
+                </div>
+                <div class="step-content">
+                    <div class="step-content-inner">
+                        <p class="step-description">
+                            通过 Unity Catalog Functions,将业务逻辑注册为可调用函数,让 Claude 安全访问企业数据。
+                        </p>
+                        
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">Python</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><span class="code-comment"># 1. 创建业务函数</span>
+<span class="code-keyword">def</span> <span class="code-function">customer_lifetime_value</span>(customer_id: str) -> float:
+    <span class="code-string">"""计算客户生命周期价值"""</span>
+    <span class="code-keyword">import</span> pyspark.sql.functions <span class="code-keyword">as</span> F
+    
+    df = spark.<span class="code-function">table</span>(<span class="code-string">"sales.customer_transactions"</span>)
+    result = df.<span class="code-function">filter</span>(F.col(<span class="code-string">"customer_id"</span>) == customer_id) \
+               .<span class="code-function">agg</span>(F.<span class="code-function">sum</span>(<span class="code-string">"revenue"</span>)) \
+               .<span class="code-function">collect</span>()[0][0]
+    <span class="code-keyword">return</span> float(result)
+
+<span class="code-comment"># 2. 注册到 Unity Catalog</span>
+<span class="code-keyword">from</span> unitycatalog.ai.core.base <span class="code-keyword">import</span> get_uc_function_client
+
+client = <span class="code-function">get_uc_function_client</span>()
+client.<span class="code-function">create_python_function</span>(
+    func=customer_lifetime_value,
+    catalog=<span class="code-string">"sales"</span>,
+    schema=<span class="code-string">"ai_functions"</span>,
+    replace=<span class="code-keyword">True</span>
+)</pre>
+                        </div>
+                        
+                        <div class="tip-box">
+                            <div class="tip-title">🔒 数据安全优势</div>
+                            <div class="tip-content">
+                                Unity Catalog 的权限体系自动继承到函数调用,Claude 只能访问用户有权限的数据。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 6 -->
+            <div class="step-card">
+                <div class="step-header" onclick="toggleStep(this)">
+                    <div class="step-left">
+                        <div class="step-number">6</div>
+                        <div class="step-title">Claude 调用企业数据函数</div>
+                    </div>
+                    <div class="expand-icon">▼</div>
+                </div>
+                <div class="step-content">
+                    <div class="step-content-inner">
+                        <p class="step-description">
+                            使用 Tool Calling 机制,让 Claude 自动调用已注册的业务函数获取数据。
+                        </p>
+                        
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">Python</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><span class="code-keyword">from</span> unitycatalog.ai.anthropic.toolkit <span class="code-keyword">import</span> UCFunctionToolkit
+<span class="code-keyword">from</span> anthropic <span class="code-keyword">import</span> Anthropic
+
+<span class="code-comment"># 1. 创建工具包</span>
+toolkit = <span class="code-function">UCFunctionToolkit</span>(
+    function_names=[<span class="code-string">"sales.ai_functions.customer_lifetime_value"</span>],
+    client=client
+)
+
+<span class="code-comment"># 2. Claude 调用业务函数</span>
+anthropic_client = <span class="code-function">Anthropic</span>(api_key=<span class="code-string">"your-key"</span>)
+
+response = anthropic_client.messages.<span class="code-function">create</span>(
+    model=<span class="code-string">"claude-3-5-sonnet-20240620"</span>,
+    tools=toolkit.tools,
+    messages=[
+        {
+            <span class="code-string">"role"</span>: <span class="code-string">"user"</span>,
+            <span class="code-string">"content"</span>: <span class="code-string">"客户10234的生命周期价值是多少?"</span>
+        }
+    ]
+)
+
+<span class="code-function">print</span>(response.content)</pre>
+                        </div>
+                        
+                        <div class="tip-box">
+                            <div class="tip-title">🤖 AI Agent 能力</div>
+                            <div class="tip-content">
+                                Claude 会自动理解问题,调用 customer_lifetime_value 函数,并用自然语言返回结果。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 7 -->
+            <div class="step-card">
+                <div class="step-header" onclick="toggleStep(this)">
+                    <div class="step-left">
+                        <div class="step-number">7</div>
+                        <div class="step-title">构建企业 AI Agent 应用</div>
+                    </div>
+                    <div class="expand-icon">▼</div>
+                </div>
+                <div class="step-content">
+                    <div class="step-content-inner">
+                        <p class="step-description">
+                            将 Claude + Unity Catalog 组合应用到真实业务场景。
+                        </p>
+                        
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-lang">应用场景示例</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><span class="code-comment"># BI Copilot: 自然语言转 SQL</span>
+用户问: <span class="code-string">"上海地区Q1销售额是多少?"</span>
+Claude → 自动生成 SQL → 查询 Delta Lake → 返回结果
+
+<span class="code-comment"># 自动化报告生成</span>
+Claude → 调用多个业务函数 → 生成趋势分析 → 预测库存缺货风险
+
+<span class="code-comment"># RAG 文档分析</span>
+Claude → 读取合同向量库 → 识别法律风险条款 → 生成审计报告
+
+<span class="code-comment"># Workflow Agent</span>
+Claude → 理解业务流程 → 自动填写审批表单 → 触发下游系统</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 企业场景案例 -->
+        <div class="section-title">
+            <div class="section-icon">🏢</div>
+            <h2>真实企业场景</h2>
+        </div>
+        
+        <div class="scenarios">
+            <div class="scenario-card scenario-finance">
+                <div class="scenario-icon">💰</div>
+                <div class="scenario-title">金融行业</div>
+                <p class="scenario-desc">某银行使用 Claude + Databricks 进行实时欺诈检测</p>
+                <ul class="scenario-points">
+                    <li>Claude 查询交易表,识别异常模式</li>
+                    <li>自动生成风险审计报告</li>
+                    <li>混合推理模式:简单交易秒级判断,复杂案例深度分析</li>
+                    <li>数据不出 Unity Catalog,满足金融合规</li>
+                </ul>
+            </div>
+            
+            <div class="scenario-card scenario-manufacturing">
+                <div class="scenario-icon">🏭</div>
+                <div class="scenario-title">制造业</div>
+                <p class="scenario-desc">某制造商用 Claude 分析 IoT 设备日志预测故障</p>
+                <ul class="scenario-points">
+                    <li>Claude 读取 Delta Lake 中的设备日志</li>
+                    <li>识别异常振动/温度模式</li>
+                    <li>自动生成预测性维护工单</li>
+                    <li>集成到 Power BI 报表,管理层可视化监控</li>
+                </ul>
+            </div>
+            
+            <div class="scenario-card scenario-retail">
+                <div class="scenario-icon">🛒</div>
+                <div class="scenario-title">零售行业</div>
+                <p class="scenario-desc">某零售商用 Claude 优化库存和营销策略</p>
+                <ul class="scenario-points">
+                    <li>Claude 分析 CRM + POS 数据</li>
+                    <li>自动生成个性化营销推荐</li>
+                    <li>预测区域性缺货风险</li>
+                    <li>通过 AI Playground 让业务人员直接对话查询</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 对比表格 -->
+        <div class="section-title">
+            <div class="section-icon">⚖️</div>
+            <h2>Azure OpenAI vs Databricks Claude</h2>
+        </div>
+        
+        <div class="comparison-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>对比维度</th>
+                        <th>Azure OpenAI</th>
+                        <th>Azure Databricks + Claude</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>数据位置</strong></td>
+                        <td>需通过 API 传输数据</td>
+                        <td><span class="check-icon">✓</span> 数据保留在 Databricks 内部</td>
+                    </tr>
+                    <tr>
+                        <td><strong>数据治理</strong></td>
+                        <td>Azure AD + RBAC</td>
+                        <td><span class="check-icon">✓</span> Unity Catalog 统一治理</td>
+                    </tr>
+                    <tr>
+                        <td><strong>企业数据集成</strong></td>
+                        <td>需额外开发 ETL</td>
+                        <td><span class="check-icon">✓</span> 原生支持 SQL/Python 函数调用</td>
+                    </tr>
+                    <tr>
+                        <td><strong>推理模式</strong></td>
+                        <td>标准推理</td>
+                        <td><span class="check-icon">✓</span> 混合推理(快速+深度)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>成本优化</strong></td>
+                        <td>按 Token 计费</td>
+                        <td><span class="check-icon">✓</span> Databricks 容量池统一计费</td>
+                    </tr>
+                    <tr>
+                        <td><strong>长时推理任务</strong></td>
+                        <td>有超时限制</td>
+                        <td><span class="check-icon">✓</span> Claude Opus 4 支持数小时推理</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 销售话术 -->
+        <div class="sales-script">
+            <div class="script-title">
+                <span>💬</span>
+                <span>销售话术速查卡</span>
+            </div>
+            
+            <div class="script-content">
+                <span class="script-label">针对已有 Azure Databricks 的客户:</span>
+                <p class="script-text">
+                    <strong>"您现在用 Azure Databricks 做数据分析,如果想调用 Claude 模型,数据完全不需要搬运。"</strong><br><br>
+                    "通过 Unity Catalog,您的数据治理策略会自动覆盖到 AI 模型调用层,既安全又合规,零额外工作量。"
+                </p>
+            </div>
+            
+            <div class="script-content">
+                <span class="script-label">针对想做 AI Agent 的客户:</span>
+                <p class="script-text">
+                    <strong>"Claude Opus 4 支持数小时的持续推理任务,可以自动完成:"</strong><br><br>
+                    • 审查 100 页法律合同<br>
+                    • 重构数万行遗留代码<br>
+                    • 配合 Databricks 向量索引,构建真正理解业务的 AI 代理<br><br>
+                    "这不是简单的聊天机器人,而是能参与业务流程的智能助手。"
+                </p>
+            </div>
+        </div>
+        
+        <!-- 核心价值 -->
+        <div class="section-title">
+            <div class="section-icon">✨</div>
+            <h2>五大核心价值</h2>
+        </div>
+        
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">🔒</div>
+                <div class="value-title">数据不搬运</div>
+                <div class="value-desc">Claude 在 Databricks 内部推理,企业数据零外流</div>
+            </div>
+            
+            <div class="value-card">
+                <div class="value-icon">🎯</div>
+                <div class="value-title">权限继承</div>
+                <div class="value-desc">Unity Catalog 权限自动应用到 AI 调用,安全合规</div>
+            </div>
+            
+            <div class="value-card">
+                <div class="value-icon">⚡</div>
+                <div class="value-title">零 ETL</div>
+                <div class="value-desc">直接查询 Delta Lake,无需构建数据管道</div>
+            </div>
+            
+            <div class="value-card">
+                <div class="value-icon">🧠</div>
+                <div class="value-title">混合推理</div>
+                <div class="value-desc">简单问题秒级响应,复杂任务深度思考</div>
+            </div>
+            
+            <div class="value-card">
+                <div class="value-icon">🤖</div>
+                <div class="value-title">真实 Agent</div>
+                <div class="value-desc">自动调用业务函数,参与企业工作流</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleStep(header) {
+            const card = header.parentElement;
+            const allCards = document.querySelectorAll('.step-card');
+            
+            if (card.classList.contains('active')) {
+                card.classList.remove('active');
+            } else {
+                allCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+            }
+        }
+        
+        function copyCode(btn) {
+            const codeBlock = btn.closest('.code-block');
+            const code = codeBlock.querySelector('pre').innerText;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = '已复制!';
+                btn.classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.textContent = '复制';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

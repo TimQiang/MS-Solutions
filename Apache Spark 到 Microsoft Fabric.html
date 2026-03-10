@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Fabric vs Apache Spark 销售破冰与架构解析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 柔和网格背景 (SaaS 风格) */
+        body {
+            background-color: #f8fafc;
+            background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                              linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        /* 隐藏滚动条但保留功能 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* 核心交互发光类 */
+        .highlight-active {
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3), 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+            transform: scale(1.03) !important;
+            border-color: #6366f1 !important;
+            z-index: 20;
+            background-color: #ffffff;
+        }
+
+        /* 源节点激活状态 */
+        .source-active {
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2) !important;
+            border-color: #f43f5e !important;
+        }
+
+        /* 平滑过渡基础设置 */
+        .interactive-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, box-shadow;
+        }
+
+        /* 渐变文本 */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:TimeCompleted msdt:dt="string">2026-02-28T09:11:23Z</mso:TimeCompleted>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="antialiased pb-20">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-16 relative">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-sm font-semibold mb-6 shadow-sm">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z"/></svg>
+                数据现代化架构演进指南
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-slate-900">
+                从 <span class="bg-gradient-to-r from-orange-500 to-red-500 text-gradient">Apache Spark</span> 到 <span class="bg-gradient-to-r from-blue-600 to-indigo-600 text-gradient">Microsoft Fabric</span>
+            </h1>
+            <p class="text-lg text-slate-500 max-w-3xl mx-auto">
+                针对现有 Apache Spark 客户的专属销售逻辑图解。直击客户痛点，用现代云原生数据平台架构优势打动客户。
+            </p>
+        </header>
+
+        <!-- Phase 1: 客户现状确认 (Status Check) -->
+        <section class="mb-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm">1</span>
+                现状侦测雷达 (现状确认)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 interactive-card hover:-translate-y-1 hover:shadow-md">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center mb-4 text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-2">基建现状</h3>
+                    <p class="text-slate-600 text-sm">客户是否正在使用开源 Spark 或 Databricks 作为主要数据引擎？</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 interactive-card hover:-translate-y-1 hover:shadow-md">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center mb-4 text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-2">运维痛点侦测</h3>
+                    <p class="text-slate-600 text-sm">是否面临集群管理极度复杂、运维成本居高不下、性能遇到瓶颈的问题？</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 interactive-card hover:-translate-y-1 hover:shadow-md">
+                    <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center mb-4 text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-2">数据流转瓶颈</h3>
+                    <p class="text-slate-600 text-sm">是否存在数据孤岛？需要大量 ETL 搬运数据才能进行 BI 分析或 AI 建模？</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Phase 2 & 3: 互动映射架构图 (Pain vs Value) -->
+        <section class="mb-20">
+            <div class="flex flex-col md:flex-row items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm">2</span>
+                    核心痛点 vs Fabric 解决方案映射
+                </h2>
+                <div class="mt-4 md:mt-0 px-4 py-2 bg-yellow-50 text-yellow-700 border border-yellow-200 rounded-lg text-sm flex items-center shadow-sm animate-pulse">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                    交互提示：将鼠标悬停在左侧痛点卡片上，查看对应解决方案
+                </div>
+            </div>
+
+            <!-- 布局容器 -->
+            <div class="relative grid grid-cols-1 lg:grid-cols-11 gap-6 items-center">
+                
+                <!-- 左侧：传统 Spark 痛点 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-red-50 text-red-700 font-bold px-4 py-2 rounded-t-xl border border-red-100 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        传统 Apache Spark 痛点
+                    </div>
+
+                    <!-- 痛点项 (含交互 Target) -->
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card cursor-pointer group hover:-translate-y-1 hover:shadow-md relative overflow-hidden" data-target="sol-serverless">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-rose-100 rounded-lg text-rose-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg group-hover:text-rose-600 transition-colors">集群管理复杂</h4>
+                                <p class="text-sm text-slate-500 mt-1">需要专门团队手动管理 Yarn/K8s 集群，节点配置繁琐，运维成本极高。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card cursor-pointer group hover:-translate-y-1 hover:shadow-md relative overflow-hidden" data-target="sol-cost">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-rose-100 rounded-lg text-rose-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg group-hover:text-rose-600 transition-colors">资源利用率低，成本浪费</h4>
+                                <p class="text-sm text-slate-500 mt-1">集群常年保持开机状态，无法实现精细化按需启停，导致大量闲置资源浪费。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card cursor-pointer group hover:-translate-y-1 hover:shadow-md relative overflow-hidden" data-target="sol-onelake">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-rose-100 rounded-lg text-rose-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg group-hover:text-rose-600 transition-colors">数据孤岛与繁琐 ETL</h4>
+                                <p class="text-sm text-slate-500 mt-1">Spark 处理后的数据须导出转移给 BI 工具（如 Power BI），协作割裂，延迟高。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card cursor-pointer group hover:-translate-y-1 hover:shadow-md relative overflow-hidden" data-target="sol-security">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-rose-100 rounded-lg text-rose-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg group-hover:text-rose-600 transition-colors">缺乏统一安全治理</h4>
+                                <p class="text-sm text-slate-500 mt-1">多云或本地环境分散，权限管控、数据血缘追踪和合规性审查极其困难。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card cursor-pointer group hover:-translate-y-1 hover:shadow-md relative overflow-hidden" data-target="sol-ai">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-rose-100 rounded-lg text-rose-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg group-hover:text-rose-600 transition-colors">AI 融合门槛高</h4>
+                                <p class="text-sm text-slate-500 mt-1">数据科学家需要拼凑额外工具和框架才能进行 AI 建模，无法无缝引入大模型能力。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中间连接器 (大屏显示) -->
+                <div class="hidden lg:flex flex-col items-center justify-center h-full relative col-span-1">
+                    <div class="h-full w-px bg-slate-300 absolute"></div>
+                    <div class="z-10 bg-white p-2 rounded-full border border-slate-200 shadow-sm text-slate-400 my-auto">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+
+                <!-- 右侧：Fabric 解决方案 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-indigo-50 text-indigo-700 font-bold px-4 py-2 rounded-t-xl border border-indigo-100 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                        Microsoft Fabric 核心价值赋能
+                    </div>
+
+                    <!-- 解决方案项 (含 ID，作为 JS Target) -->
+                    <div id="sol-serverless" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-indigo-600"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg">无服务器 Spark (Serverless)</h4>
+                                <p class="text-sm text-slate-500 mt-1">Fabric 提供<span class="font-semibold text-indigo-600">即开即用</span>的 Spark 环境，彻底告别底层集群管理，零运维负担开箱即用。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sol-cost" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-indigo-600"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg">弹性扩展 + 极致成本优化</h4>
+                                <p class="text-sm text-slate-500 mt-1">Spark 作业支持按需自动横向扩展，计费精确到秒，作业结束即刻挂起暂停，杜绝闲置费用。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sol-onelake" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-indigo-600"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg">统一存储 OneLake 打破孤岛</h4>
+                                <p class="text-sm text-slate-500 mt-1">数据湖即服务。Spark、SQL、Power BI 共用底层同一份 Delta 格式数据，<span class="font-semibold text-indigo-600">消除一切冗余 ETL 搬运</span>，直接读取分析。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sol-security" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-indigo-600"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg">企业级原生安全治理</h4>
+                                <p class="text-sm text-slate-500 mt-1">深度集成 Microsoft Purview，全局定义一套安全策略、统一管理权限、全自动数据血缘追踪与合规。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sol-ai" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm interactive-card relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-1 h-full bg-indigo-600"></div>
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg">AI Copilot 深度融合</h4>
+                                <p class="text-sm text-slate-500 mt-1">内置原生 AI 助手，基于自然语言直接为您自动生成复杂的 Spark 代码与 SQL 查询，成倍降低数据探索与开发门槛。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Phase 4: 卖点雷达对比矩阵 -->
+        <section class="mb-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm">3</span>
+                业务对决：核心卖点全景对比
+            </h2>
+            <div class="overflow-x-auto bg-white rounded-2xl shadow-sm border border-slate-200">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50">
+                            <th class="p-4 border-b border-slate-200 font-semibold text-slate-600 w-1/5">对比维度</th>
+                            <th class="p-4 border-b border-slate-200 font-semibold text-rose-600 w-2/5 border-l">传统 Apache Spark 架构</th>
+                            <th class="p-4 border-b border-slate-200 font-bold text-indigo-600 w-2/5 border-l bg-indigo-50/50">Microsoft Fabric Spark</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-4 border-b border-slate-100 font-medium text-slate-800">集群管理</td>
+                            <td class="p-4 border-b border-slate-100 text-slate-600 border-l border-slate-100">需繁琐手动规划、部署及管理 Yarn/K8s 节点</td>
+                            <td class="p-4 border-b border-indigo-100 text-indigo-900 border-l border-indigo-100 bg-indigo-50/30 font-medium"><span class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> 真正的无服务器 (Serverless)，完全自动管理</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-4 border-b border-slate-100 font-medium text-slate-800">成本模式</td>
+                            <td class="p-4 border-b border-slate-100 text-slate-600 border-l border-slate-100">集群通常长期开机待命，产生较高固定成本</td>
+                            <td class="p-4 border-b border-indigo-100 text-indigo-900 border-l border-indigo-100 bg-indigo-50/30 font-medium"><span class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> 纯按需计费，支持毫秒级启动与自动暂停休眠</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-4 border-b border-slate-100 font-medium text-slate-800">数据共享与 BI</td>
+                            <td class="p-4 border-b border-slate-100 text-slate-600 border-l border-slate-100">数据需经过复杂管道提取(Extract)导出至 BI 工具</td>
+                            <td class="p-4 border-b border-indigo-100 text-indigo-900 border-l border-indigo-100 bg-indigo-50/30 font-medium"><span class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> OneLake 统一存储底座，Power BI 采用 Direct Lake 模式秒级直读</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-4 border-b border-slate-100 font-medium text-slate-800">生成式 AI 能力</td>
+                            <td class="p-4 border-b border-slate-100 text-slate-600 border-l border-slate-100">需外部调用接口或额外搭建集成框架</td>
+                            <td class="p-4 border-b border-indigo-100 text-indigo-900 border-l border-indigo-100 bg-indigo-50/30 font-medium"><span class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> 原生集成 Copilot，支持智能问答、自动生成 Spark/SQL 代码</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-4 font-medium text-slate-800">合规与安全治理</td>
+                            <td class="p-4 text-slate-600 border-l border-slate-100">依靠不同组件分散拼凑，极难形成全局合规视图</td>
+                            <td class="p-4 text-indigo-900 border-l border-indigo-100 bg-indigo-50/30 font-medium"><span class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> 内置接入 Purview，提供端到端数据血缘与统一敏感度标签</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Phase 5: 实战话术模板 -->
+        <section>
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm">4</span>
+                实战：高转化率沟通话术模板
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Script 1 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-t-blue-500 border-x border-b border-slate-200 relative interactive-card hover:-translate-y-1 hover:shadow-lg">
+                    <div class="absolute -top-3 left-6 px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-full">破冰开场</div>
+                    <p class="text-slate-700 mt-2 leading-relaxed text-sm">
+                        “您好，我了解到您目前在使用 Apache Spark 进行大数据处理。想请教一下，随着业务量上升，您在<strong class="text-slate-900">底层集群的管理维护、计算资源成本控制</strong>，或者<strong class="text-slate-900">将处理完的数据推送到 BI 工具进行可视化</strong>的流程中，是否遇到过一些挑战或性能瓶颈？”
+                    </p>
+                </div>
+                
+                <!-- Script 2 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-t-rose-500 border-x border-b border-slate-200 relative interactive-card hover:-translate-y-1 hover:shadow-lg">
+                    <div class="absolute -top-3 left-6 px-3 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded-full">痛点共情与放大</div>
+                    <p class="text-slate-700 mt-2 leading-relaxed text-sm">
+                        “很多与您同样在使用传统 Spark 的客户经常向我们反馈：为了保障任务，<strong class="text-rose-600">集群运维成本高昂，且闲置时资源浪费严重</strong>。此外，Spark 处理出的数据往往需要<strong class="text-rose-600">通过复杂 ETL 导出后才能供 Power BI 使用</strong>，协作效率极低，且多平台下数据安全与权限极难统一。这在数据量爆发时尤为棘手。”
+                    </p>
+                </div>
+
+                <!-- Script 3 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-t-indigo-500 border-x border-b border-slate-200 relative interactive-card hover:-translate-y-1 hover:shadow-lg">
+                    <div class="absolute -top-3 left-6 px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full">抛出 Fabric 价值一击必中</div>
+                    <p class="text-slate-700 mt-2 leading-relaxed text-sm">
+                        “这正是 <strong class="text-indigo-600">Microsoft Fabric</strong> 的破局之处。它提供<strong class="text-indigo-600 font-semibold">无服务器 Spark</strong>，免去集群管理并实现精确按需计费。核心的 <strong class="text-indigo-600 font-semibold">OneLake 底座</strong>让 Spark 与 Power BI 共享同一份数据，彻底消灭 ETL 搬运。加上内置的 <strong class="text-indigo-600 font-semibold">AI Copilot 和 Purview 安全治理</strong>，不仅大幅降低成本，更能让您的团队专注数据价值本身。”
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 交互核心逻辑 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sourceCards = document.querySelectorAll('[data-target]');
+            
+            sourceCards.forEach(card => {
+                // 鼠标悬停进入
+                card.addEventListener('mouseenter', () => {
+                    const targetId = card.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    
+                    if(targetEl) {
+                        // 1. 让目标卡片产生强烈的高亮与放大效果
+                        targetEl.classList.add('highlight-active');
+                        // 2. 让当前悬停的源卡片也产生相应的交互响应
+                        card.classList.add('source-active');
+                    }
+                });
+
+                // 鼠标移出
+                card.addEventListener('mouseleave', () => {
+                    const targetId = card.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    
+                    if(targetEl) {
+                        // 移除特效恢复原状
+                        targetEl.classList.remove('highlight-active');
+                        card.classList.remove('source-active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

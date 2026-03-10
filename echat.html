@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>我的第一个前端 BI 图表</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+    <div id="bi-chart" style="width: 600px; height: 400px; margin: 50px auto;"></div>
+
+    <script>
+        // 第 3 步：告诉 ECharts 这个画板在哪里
+        var myChart = echarts.init(document.getElementById('bi-chart'));
+
+        // 第 4 步：定义你要画什么（数据和样式都在这里）
+        var option = {
+            title: { text: '各部门业绩汇总' }, // 图表标题
+            tooltip: {},                      // 开启鼠标悬停时的提示框
+            xAxis: {
+                data: ['销售部', '市场部', '研发部', '客服部', '人事部'] // X轴维度
+            },
+            yAxis: {},                        // Y轴会自动根据数据生成刻度
+            series: [{
+                name: '本月业绩 (万元)',
+                type: 'bar',                  // type: 'bar' 代表柱状图，改成 'line' 就是折线图！
+                data: [120, 85, 150, 40, 25], // 这里就是你的后台数据！
+                itemStyle: { color: '#5470C6' } // 设定柱子的颜色
+            }]
+        };
+
+        // 第 5 步：把配置交给 ECharts，开始渲染！
+        myChart.setOption(option);
+    </script>
+</body>
+</html>

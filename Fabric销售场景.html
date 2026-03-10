@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Fabric 销售实战作战地图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* SaaS 风格底层网格背景 */
+        body {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(203, 213, 225, 0.4) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(203, 213, 225, 0.4) 1px, transparent 1px);
+            background-size: 32px 32px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #0f172a;
+        }
+
+        /* 自定义平滑滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* 核心交互逻辑：目标发光高亮类 */
+        .target-active {
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.4), 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+            transform: scale(1.02) !important;
+            border-color: #3b82f6 !important;
+            background-color: #ffffff !important;
+            z-index: 30;
+        }
+
+        /* 源节点激活状态 */
+        .source-active {
+            box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.4) !important;
+            border-color: #f43f5e !important;
+            background-color: #fff1f2 !important;
+        }
+
+        /* 连接器激活状态 */
+        .connector-active {
+            background-color: #3b82f6 !important;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+            transform: scale(1.5);
+        }
+
+        /* 基础平滑过渡 */
+        .interactive-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, box-shadow;
+        }
+
+        /* 文字渐变特效 */
+        .text-gradient-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="antialiased pb-24">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+        
+        <!-- 页头区 -->
+        <header class="text-center mb-16">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-6 shadow-sm uppercase tracking-wider">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path></svg>
+                内部机密 · 销售赋能专件
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-slate-900">
+                <span class="text-gradient-primary">Microsoft Fabric</span> 实战销售作战地图
+            </h1>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto">
+                针对已有微软生态(M365/Power BI)投资的客户，提供标准化的沟通漏斗与场景化必杀话术。
+            </p>
+        </header>
+
+        <!-- 模块一：完整销售脚本模板 (The Funnel) -->
+        <section class="mb-20">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm shadow-md">1</span>
+                    标准销售漏斗脚本 (沟通三步曲)
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+                <!-- 漏斗背景连接线 (仅大屏) -->
+                <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-slate-200 -z-10 transform -translate-y-1/2 rounded-full"></div>
+
+                <!-- Step 1 -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-slate-200 relative interactive-card hover:-translate-y-2 hover:shadow-xl group">
+                    <div class="absolute -top-4 left-6 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold border-4 border-white shadow-sm z-10">1</div>
+                    <div class="mb-4 pt-2">
+                        <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded border border-blue-100 uppercase tracking-wider">阶段一</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2">破冰开场</h3>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm text-slate-700 leading-relaxed group-hover:bg-blue-50/50 transition-colors">
+                        “您好，我了解到您已经在使用微软生态（如 M365、Power BI）。想请教一下，您在数据分析或报表方面是否遇到过一些挑战，比如<span class="font-semibold text-blue-700">刷新慢、数据分散</span>或<span class="font-semibold text-blue-700">协作困难</span>？”
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-slate-200 relative interactive-card hover:-translate-y-2 hover:shadow-xl group">
+                    <div class="absolute -top-4 left-6 w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center text-white font-bold border-4 border-white shadow-sm z-10">2</div>
+                    <div class="mb-4 pt-2">
+                        <span class="px-3 py-1 bg-rose-50 text-rose-700 text-xs font-bold rounded border border-rose-100 uppercase tracking-wider">阶段二</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2">痛点引导</h3>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm text-slate-700 leading-relaxed group-hover:bg-rose-50/50 transition-colors">
+                        “很多客户在现有架构下会遇到这些问题：<br>
+                        <ul class="list-disc pl-5 mt-2 space-y-1 text-rose-900/80">
+                            <li>报表刷新慢，影响决策</li>
+                            <li>数据分散多系统，ETL 搬运频繁</li>
+                            <li>缺乏 AI 工具，分析效率低</li>
+                        </ul>
+                        <span class="block mt-2">这些问题在数据量增长和业务加速时会更加明显。</span>”
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-slate-200 relative interactive-card hover:-translate-y-2 hover:shadow-xl group">
+                    <div class="absolute -top-4 left-6 w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold border-4 border-white shadow-sm z-10">3</div>
+                    <div class="mb-4 pt-2">
+                        <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded border border-indigo-100 uppercase tracking-wider">阶段三</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2">价值呈现 (一锤定音)</h3>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm text-slate-700 leading-relaxed group-hover:bg-indigo-50/50 transition-colors">
+                        “Fabric 是微软下一代数据分析平台。您在现有投资基础上，即可获得：<br>
+                        <ul class="list-none mt-2 space-y-1 text-indigo-900/80">
+                            <li class="flex items-start gap-1"><svg class="w-4 h-4 mt-0.5 text-indigo-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <b>Direct Lake:</b> 报表秒开</li>
+                            <li class="flex items-start gap-1"><svg class="w-4 h-4 mt-0.5 text-indigo-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <b>OneLake:</b> 统一存储免 ETL</li>
+                            <li class="flex items-start gap-1"><svg class="w-4 h-4 mt-0.5 text-indigo-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <b>统一容量:</b> 降本增效</li>
+                            <li class="flex items-start gap-1"><svg class="w-4 h-4 mt-0.5 text-indigo-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <b>AI Copilot:</b> 智能分析降低门槛</li>
+                        </ul>
+                        ”
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模块二：场景化交互矩阵 (The Matrix) -->
+        <section>
+            <div class="flex flex-col md:flex-row items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm shadow-md">2</span>
+                    精准打击：场景与话术映射矩阵
+                </h2>
+                <div class="mt-4 md:mt-0 px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-sm font-medium flex items-center shadow-sm animate-pulse">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                    交互指示：将鼠标悬停在左侧场景上，查看对应的黄金话术
+                </div>
+            </div>
+
+            <!-- 核心交互区域 -->
+            <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 bg-white p-6 rounded-3xl shadow-xl border border-slate-200">
+                
+                <!-- 左列：客户痛点场景 (Sources) -->
+                <div class="lg:col-span-5 flex flex-col gap-3">
+                    <div class="pb-2 border-b border-slate-100 mb-2">
+                        <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            侦测到的业务痛点 (触发区)
+                        </h3>
+                    </div>
+
+                    <!-- 场景 1 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer interactive-card hover:-translate-y-1 hover:shadow-md group" data-target="script-1">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Power BI 报表刷新慢</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">报表刷新耗时长，严重影响业务决策时效。</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- 场景 2 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer interactive-card hover:-translate-y-1 hover:shadow-md group" data-target="script-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">DirectQuery 性能差</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">直连查询卡顿，业务侧用户体验极差。</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- 场景 3 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer interactive-card hover:-translate-y-1 hover:shadow-md group" data-target="script-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">数据孤岛严重</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">多系统分散，ETL 搬运数据频繁且易错。</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- 场景 4 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer interactive-card hover:-translate-y-1 hover:shadow-md group" data-target="script-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">跨团队协作难</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">数据工程、BI、AI 团队脱节，协作极其低效。</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- 场景 5 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer interactive-card hover:-translate-y-1 hover:shadow-md group" data-target="script-5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">多平台重复付费，成本高</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">为BI、ETL、数仓分别高额付费，资源严重浪费。</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- 场景 6 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer interactive-card hover:-translate-y-1 hover:shadow-md group" data-target="script-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">缺乏 AI 能力</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">期望引入自动化分析，但门槛高、无工具。</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- 场景 7 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer interactive-card hover:-translate-y-1 hover:shadow-md group" data-target="script-7">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">云迁移/数字化转型困境</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">多云环境复杂难治理，且担心厂商锁定。</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- 场景 8 -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer interactive-card hover:-translate-y-1 hover:shadow-md group" data-target="script-8">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">行业实时分析需求</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">需要监控库存、设备状态或防欺诈实时洞察。</p>
+                                </div>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中间连接带 (隐藏在小屏) -->
+                <div class="hidden lg:flex col-span-2 flex-col items-center justify-center relative py-10">
+                    <div class="absolute w-px h-full bg-slate-200 left-1/2 transform -translate-x-1/2"></div>
+                    <!-- 动态高亮的连接点将由 JS 控制 -->
+                    <div id="connector-dot" class="w-4 h-4 rounded-full bg-slate-300 z-10 transition-all duration-300"></div>
+                </div>
+
+                <!-- 右列：黄金话术与 Fabric 价值 (Targets) -->
+                <div class="lg:col-span-5 flex flex-col gap-3 relative">
+                    <div class="pb-2 border-b border-slate-100 mb-2">
+                        <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            精准应通话术库 (展示区)
+                        </h3>
+                    </div>
+                    
+                    <!-- 为了不让页面过长，所有的 Target 卡片重叠在同一个区域 (通过 CSS 绝对定位或简单的列表显示) 
+                         由于用户需要看到所有内容，我们采用紧凑排列，并通过 JS 赋予强烈的视觉差异 -->
+                    
+                    <div id="script-1" class="bg-white p-4 rounded-xl border border-slate-200 interactive-card relative overflow-hidden h-[90px] flex items-center">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                        <div>
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded uppercase mb-1 border border-blue-100">核心武器：Direct Lake</span>
+                            <p class="text-xs text-slate-700 leading-relaxed font-medium">“您是否遇到过报表刷新需要很久？Fabric 的 <strong class="text-blue-600">Direct Lake 模式</strong>让报表秒开，兼具 Import 的速度和 DirectQuery 的实时性。”</p>
+                        </div>
+                    </div>
+
+                    <div id="script-2" class="bg-white p-4 rounded-xl border border-slate-200 interactive-card relative overflow-hidden h-[90px] flex items-center">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                        <div>
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded uppercase mb-1 border border-blue-100">核心武器：OneLake 直连</span>
+                            <p class="text-xs text-slate-700 leading-relaxed font-medium">“DirectQuery 查询慢？Fabric <strong class="text-blue-600">直接读取 OneLake 中的数据</strong>，跳过中间层，性能大幅提升，用户体验更流畅。”</p>
+                        </div>
+                    </div>
+
+                    <div id="script-3" class="bg-white p-4 rounded-xl border border-slate-200 interactive-card relative overflow-hidden h-[90px] flex items-center">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                        <div>
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded uppercase mb-1 border border-blue-100">核心武器：OneLake 统一存储</span>
+                            <p class="text-xs text-slate-700 leading-relaxed font-medium">“是否在为数据搬运烦恼？Fabric 的 <strong class="text-blue-600">OneLake 统一存储</strong>，让所有工作负载共享同一份数据副本，彻底告别 ETL 搬运，降低成本。”</p>
+                        </div>
+                    </div>
+
+                    <div id="script-4" class="bg-white p-4 rounded-xl border border-slate-200 interactive-card relative overflow-hidden h-[90px] flex items-center">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                        <div>
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded uppercase mb-1 border border-blue-100">核心武器：SaaS 统一体验</span>
+                            <p class="text-xs text-slate-700 leading-relaxed font-medium">“Fabric 彻底打通角色壁垒，<strong class="text-blue-600">数据工程师处理好的数据，业务分析师可立即在 Power BI 使用</strong>，无需任何导出和切换。”</p>
+                        </div>
+                    </div>
+
+                    <div id="script-5" class="bg-white p-4 rounded-xl border border-slate-200 interactive-card relative overflow-hidden h-[90px] flex items-center">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                        <div>
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded uppercase mb-1 border border-blue-100">核心武器：统一容量计费</span>
+                            <p class="text-xs text-slate-700 leading-relaxed font-medium">“现在您可能为多个工具分别付费，而 Fabric 采用革命性的<strong class="text-blue-600">统一容量 (Unified Capacity)</strong>，一份算力全栈共享，大幅降低 TCO。”</p>
+                        </div>
+                    </div>
+
+                    <div id="script-6" class="bg-white p-4 rounded-xl border border-slate-200 interactive-card relative overflow-hidden h-[90px] flex items-center">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-purple-500"></div>
+                        <div>
+                            <span class="inline-block px-2 py-0.5 bg-purple-50 text-purple-600 text-[10px] font-bold rounded uppercase mb-1 border border-purple-100 flex items-center gap-1 w-max"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clip-rule="evenodd"></path></svg> 核心武器：AI Copilot</span>
+                            <p class="text-xs text-slate-700 leading-relaxed font-medium">“Fabric <strong class="text-purple-600">全面内置 Copilot</strong>，能帮您通过自然语言自动生成 SQL、DAX、整张报表甚至预测模型，让 AI 触手可及。”</p>
+                        </div>
+                    </div>
+
+                    <div id="script-7" class="bg-white p-4 rounded-xl border border-slate-200 interactive-card relative overflow-hidden h-[90px] flex items-center">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                        <div>
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded uppercase mb-1 border border-blue-100">核心武器：开放格式与多云</span>
+                            <p class="text-xs text-slate-700 leading-relaxed font-medium">“Fabric 基于<strong class="text-blue-600">开放格式 (Delta Lake、Parquet)</strong>，原生支持多云读取 (AWS/GCP Shortcut)，彻底避免厂商锁定，是面向未来的平台。”</p>
+                        </div>
+                    </div>
+
+                    <div id="script-8" class="bg-white p-4 rounded-xl border border-slate-200 interactive-card relative overflow-hidden h-[90px] flex items-center">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500"></div>
+                        <div>
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded uppercase mb-1 border border-blue-100">核心武器：KQL 实时分析引擎</span>
+                            <p class="text-xs text-slate-700 leading-relaxed font-medium">“Fabric 的<strong class="text-blue-600">实时分析引擎 (Real-Time Intelligence) 配合 Power BI</strong>，让您毫秒级监控设备或交易风险，真正支持即时决策。”</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 数据映射交互核心脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sourceCards = document.querySelectorAll('[data-target]');
+            const connectorDot = document.getElementById('connector-dot');
+            const targetContainer = document.querySelector('.lg\\:col-span-5.relative'); // Right column container
+            
+            // 为了让焦点更集中，默认可以使右侧部分卡片降低透明度
+            const allTargets = document.querySelectorAll('.interactive-card[id^="script-"]');
+            
+            sourceCards.forEach(card => {
+                card.addEventListener('mouseenter', (e) => {
+                    const targetId = card.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    
+                    if(targetEl) {
+                        // 1. 强化目标卡片视觉
+                        targetEl.classList.add('target-active');
+                        
+                        // 2. 弱化其他目标卡片，形成强烈对比
+                        allTargets.forEach(t => {
+                            if(t.id !== targetId) {
+                                t.style.opacity = '0.3';
+                                t.style.transform = 'scale(0.98)';
+                            }
+                        });
+
+                        // 3. 源卡片自身高亮
+                        card.classList.add('source-active');
+
+                        // 4. 连接器动画 (计算高度位置)
+                        if(connectorDot && window.innerWidth >= 1024) {
+                            connectorDot.classList.add('connector-active');
+                            // 简单计算卡片相对于容器的位置来移动圆点
+                            const cardRect = card.getBoundingClientRect();
+                            const containerRect = card.closest('.grid').getBoundingClientRect();
+                            const relativeY = cardRect.top - containerRect.top + (cardRect.height / 2);
+                            connectorDot.style.transform = `translateY(${relativeY - (containerRect.height / 2)}px) scale(1.5)`;
+                        }
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    const targetId = card.getAttribute('data-target');
+                    const targetEl = document.getElementById(targetId);
+                    
+                    if(targetEl) {
+                        // 恢复目标卡片
+                        targetEl.classList.remove('target-active');
+                        allTargets.forEach(t => {
+                            t.style.opacity = '1';
+                            t.style.transform = 'scale(1)';
+                        });
+
+                        // 恢复源卡片
+                        card.classList.remove('source-active');
+
+                        // 恢复连接器
+                        if(connectorDot) {
+                            connectorDot.classList.remove('connector-active');
+                            connectorDot.style.transform = 'translateY(0) scale(1)';
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

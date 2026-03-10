@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palantir vs Microsoft Fabric 深度对比</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; }
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        
+        .fabric-theme { color: #0f766e; } /* Teal */
+        .palantir-theme { color: #0f172a; } /* Slate 900 / Dark */
+        .palantir-accent { color: #d97706; } /* Amber/Gold */
+
+        .bg-grid {
+            background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="text-slate-800 min-h-screen p-4 md:p-8 bg-grid">
+
+    <div class="max-w-6xl w-full mx-auto">
+        
+        <!-- Header -->
+        <header class="text-center mb-12 bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+            <div class="inline-block bg-slate-100 text-slate-800 px-4 py-1.5 rounded-full text-sm font-bold tracking-widest uppercase mb-4 shadow-sm border border-slate-200">
+                企业级架构路线之争
+            </div>
+            <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">
+                <span class="palantir-theme">Palantir</span> <span class="text-slate-400 font-light text-3xl mx-2">vs</span> <span class="text-teal-600">Microsoft Fabric</span>
+            </h1>
+            <p class="text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed mt-4">
+                既然底层都大量使用了 <strong>Apache Spark</strong> 处理海量数据，它们是一回事吗？<br>
+                一句话总结：<strong class="text-teal-600">Fabric 是为了“看清数据”（数仓平台）</strong>，而 <strong class="palantir-theme">Palantir 是为了“操作系统”（业务平台）</strong>。
+            </p>
+        </header>
+
+        <!-- Spark Illusion Box -->
+        <div class="mb-10 bg-gradient-to-r from-blue-900 to-slate-900 rounded-2xl p-6 md:p-8 text-white shadow-xl flex flex-col md:flex-row items-center gap-6">
+            <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center text-3xl shrink-0">
+                ⚡
+            </div>
+            <div>
+                <h3 class="text-xl font-bold mb-2 text-blue-100">“底层都是 Spark”的幻觉</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    虽然两者都用 Apache Spark 进行大规模分布式数据处理，但这就像<strong>“特斯拉”</strong>和<strong>“重型挖掘机”</strong>底层都用电动机一样。
+                    <br><br>
+                    在 <strong>Fabric</strong> 中，Spark 是暴露给数据工程师的“发动机”，让你写代码清洗数据存入 OneLake；在 <strong>Palantir</strong> 中，Spark 是被深深隐藏在底层的苦力，目的是为了支撑上层的“本体论（Ontology）”和业务应用。
+                </p>
+            </div>
+        </div>
+
+        <!-- Core Comparison Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            
+            <!-- Fabric Column -->
+            <div class="bg-white rounded-3xl border border-teal-200 overflow-hidden shadow-lg hover-lift flex flex-col">
+                <div class="bg-teal-50 p-6 border-b border-teal-100 text-center">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Microsoft_Fabric_logo.svg/1024px-Microsoft_Fabric_logo.svg.png" onerror="this.src=''" alt="Fabric" class="h-10 mx-auto mb-3" style="display:none;"> <!-- Placeholder for logo structure -->
+                    <div class="w-12 h-12 bg-teal-600 text-white rounded-xl flex items-center justify-center text-2xl mx-auto mb-3 font-bold">Fb</div>
+                    <h2 class="text-2xl font-bold text-teal-800">Microsoft Fabric</h2>
+                    <p class="text-teal-600 font-medium text-sm mt-1">统一的数据分析 SaaS 底座</p>
+                </div>
+                
+                <div class="p-8 flex-grow space-y-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">终极目标 (The Goal)</h4>
+                        <p class="text-slate-800 font-medium">构建完美的“数据湖仓 (Lakehouse)”并生成 Power BI 报表，辅助人类决策。</p>
+                    </div>
+                    <hr class="border-slate-100">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">核心理念 (Core Concept)</h4>
+                        <p class="text-teal-700 font-bold text-lg mb-1">OneLake (一份数据)</p>
+                        <p class="text-slate-600 text-sm">将所有系统的数据抽取到云端，统一存为 Delta Parquet 格式，供各个引擎读取分析。</p>
+                    </div>
+                    <hr class="border-slate-100">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">数据流向 (Data Flow)</h4>
+                        <div class="flex items-center text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                            业务系统 <span class="text-teal-500 mx-2">➔</span> OneLake <span class="text-teal-500 mx-2">➔</span> Power BI 报表 <span class="text-red-500 ml-2 text-xs border border-red-200 bg-red-50 px-2 py-0.5 rounded">(单向只读)</span>
+                        </div>
+                    </div>
+                    <hr class="border-slate-100">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">主要使用者 (End Users)</h4>
+                        <p class="text-slate-800 font-medium">数据工程师、数据科学家、BI 报表开发人员。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Palantir Column -->
+            <div class="bg-white rounded-3xl border border-slate-300 overflow-hidden shadow-lg hover-lift flex flex-col">
+                <div class="bg-slate-900 p-6 border-b border-slate-800 text-center">
+                    <div class="w-12 h-12 bg-amber-500 text-slate-900 rounded-xl flex items-center justify-center text-2xl mx-auto mb-3 font-bold">Pa</div>
+                    <h2 class="text-2xl font-bold text-white">Palantir (Foundry / AIP)</h2>
+                    <p class="text-amber-500 font-medium text-sm mt-1">企业级业务与 AI 操作系统</p>
+                </div>
+                
+                <div class="p-8 flex-grow space-y-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">终极目标 (The Goal)</h4>
+                        <p class="text-slate-800 font-medium">建立数字孪生，让业务人员直接在平台上<span class="text-amber-600 font-bold">采取行动 (Take Action)</span>。</p>
+                    </div>
+                    <hr class="border-slate-100">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">核心理念 (Core Concept)</h4>
+                        <p class="text-amber-600 font-bold text-lg mb-1">Ontology (本体论)</p>
+                        <p class="text-slate-600 text-sm">不只是存成文件，而是将枯燥的数据表映射为真实世界的“对象”（如：一架飞机、一个车间、一名飞行员）。</p>
+                    </div>
+                    <hr class="border-slate-100">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">数据流向 (Data Flow)</h4>
+                        <div class="flex items-center text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                            底层数据 <span class="text-amber-500 mx-2">➔</span> 本体映射 <span class="text-amber-500 mx-2">➔</span> 业务执行 <span class="text-emerald-600 ml-2 text-xs border border-emerald-200 bg-emerald-50 px-2 py-0.5 rounded flex items-center"><svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>双向回写 (Write-back)</span>
+                        </div>
+                    </div>
+                    <hr class="border-slate-100">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">主要使用者 (End Users)</h4>
+                        <p class="text-slate-800 font-medium">一线操作员、厂长、供应链主管、指挥官。</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- The "Can they replace each other" conclusion -->
+        <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl mb-10">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center border-l-4 border-indigo-500 pl-4">
+                核心灵魂拷问：Palantir 是否能替代 Fabric？
+            </h2>
+            
+            <div class="bg-red-50 text-red-800 p-4 rounded-xl border border-red-200 mb-6 font-medium flex items-start">
+                <span class="text-2xl mr-3">❌</span>
+                <div>
+                    <strong>绝对不能直接替代。</strong> 它们解决的是不同层面的问题。如果你用 Palantir 来做纯底层的传统数据仓库建设，不仅是大材小用，而且会面临极其高昂的商业授权成本。如果你指望用 Fabric 来直接指挥工厂流水线调整排班，Fabric 并没有现成的前端业务应用能力。
+                </div>
+            </div>
+
+            <h3 class="font-bold text-lg text-slate-800 mb-4 mt-8">💡 现实中世界 500 强的“王炸”组合架构 (Better Together)：</h3>
+            
+            <div class="relative p-6 border-2 border-slate-200 rounded-2xl bg-slate-50">
+                <!-- Stack diagram -->
+                <div class="flex flex-col gap-3">
+                    
+                    <!-- Top Layer: Palantir -->
+                    <div class="bg-slate-900 text-white p-4 rounded-xl shadow text-center relative z-10 border border-slate-700">
+                        <div class="text-amber-500 text-xs font-bold tracking-widest uppercase mb-1">顶层：业务行动与 AI 编排层</div>
+                        <h4 class="font-bold text-xl">Palantir AIP / Foundry</h4>
+                        <p class="text-sm text-slate-400 mt-2">厂长在这里用大语言模型提问：“为什么上海工厂产量下降？”<br>平台结合 Ontology 发现缺料，并直接在平台内点击按钮，<strong>将采购指令回写 (Write-back) 到 SAP 系统。</strong></p>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div class="flex justify-center -my-2 relative z-0">
+                        <div class="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center shadow z-20">
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Layer: Fabric -->
+                    <div class="bg-white p-4 rounded-xl shadow text-center border-2 border-teal-500 relative z-10">
+                        <div class="text-teal-600 text-xs font-bold tracking-widest uppercase mb-1">底层：数据汇聚与海量计算底座</div>
+                        <h4 class="font-bold text-xl text-teal-800">Microsoft Fabric (OneLake)</h4>
+                        <p class="text-sm text-slate-600 mt-2">IT 部门利用 Fabric 高性价比的 Serverless Spark，将全集团的 SAP、CRM、IoT 数据清洗干净并统一存放在 OneLake 中，为上层 Palantir 提供高质量的“弹药库”。</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

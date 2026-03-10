@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure → Microsoft Fabric 迁移黄金机会</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Segoe+UI:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            color: #1e293b;
+            line-height: 1.6;
+            padding: clamp(1rem, 5vw, 2.5rem);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+        
+        /* 头部 */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        header h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #0078D4 0%, #8B5CF6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        
+        header p {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: #64748b;
+        }
+        
+        .section-title {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #0078D4 0%, #0063B1 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        /* Azure 服务对照表 */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        
+        .service-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 2px solid transparent;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #0078D4, #8B5CF6);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 120, 212, 0.15);
+            border-color: #0078D4;
+        }
+        
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .service-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .service-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .service-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .service-purpose {
+            color: #64748b;
+            font-size: 0.9375rem;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .arrow-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+        
+        .arrow-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #0078D4, #8B5CF6);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .arrow-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            to { left: 100%; }
+        }
+        
+        .arrow-head {
+            width: 0;
+            height: 0;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 10px solid #8B5CF6;
+        }
+        
+        .fabric-feature {
+            background: linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .fabric-feature-title {
+            font-weight: 700;
+            color: #7C3AED;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .customer-tag {
+            display: inline-block;
+            background: #F1F5F9;
+            color: #475569;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+        
+        /* 黄金机会对比 */
+        .opportunity-section {
+            margin-bottom: 4rem;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .pain-points, .fabric-benefits {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .pain-points {
+            border-left: 4px solid #EF4444;
+        }
+        
+        .fabric-benefits {
+            border-left: 4px solid #10B981;
+        }
+        
+        .comparison-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .pain-icon {
+            color: #EF4444;
+            font-size: 1.75rem;
+        }
+        
+        .benefit-icon {
+            color: #10B981;
+            font-size: 1.75rem;
+        }
+        
+        .point-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #F8FAFC;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .point-item:hover {
+            background: #F1F5F9;
+            transform: translateX(8px);
+        }
+        
+        .point-bullet {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+        
+        .pain-bullet {
+            background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
+            color: #DC2626;
+        }
+        
+        .benefit-bullet {
+            background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+            color: #059669;
+        }
+        
+        .point-content h4 {
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+        
+        .point-content p {
+            color: #64748b;
+            font-size: 0.9375rem;
+        }
+        
+        /* 销售话术流程 */
+        .sales-flow {
+            margin-bottom: 4rem;
+        }
+        
+        .flow-steps {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .flow-step {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 2px solid #E2E8F0;
+            transition: all 0.3s ease;
+        }
+        
+        .flow-step.active {
+            border-color: #8B5CF6;
+            box-shadow: 0 8px 16px rgba(139, 92, 246, 0.15);
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            background: linear-gradient(135deg, #FAFAFA 0%, #F5F5F5 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .step-header:hover {
+            background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%);
+        }
+        
+        .step-title-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .expand-icon {
+            font-size: 1.5rem;
+            color: #8B5CF6;
+            transition: transform 0.3s ease;
+        }
+        
+        .flow-step.active .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .step-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        
+        .flow-step.active .step-content {
+            max-height: 800px;
+        }
+        
+        .step-content-inner {
+            padding: 2rem;
+            background: white;
+        }
+        
+        .script-text {
+            background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid #8B5CF6;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #334155;
+        }
+        
+        .script-text strong {
+            color: #7C3AED;
+            font-weight: 700;
+        }
+        
+        /* ROI 计算器 */
+        .roi-calculator {
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+            border-radius: 24px;
+            padding: 3rem;
+            color: white;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        .roi-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .roi-comparison {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .roi-comparison {
+                grid-template-columns: 1fr;
+            }
+            .vs-divider {
+                display: none;
+            }
+        }
+        
+        .cost-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .cost-label {
+            font-size: 0.875rem;
+            color: #CBD5E1;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+        
+        .cost-amount {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .cost-before {
+            color: #FCA5A5;
+        }
+        
+        .cost-after {
+            color: #86EFAC;
+        }
+        
+        .cost-breakdown {
+            font-size: 0.875rem;
+            color: #94A3B8;
+            line-height: 1.6;
+        }
+        
+        .vs-divider {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #8B5CF6;
+        }
+        
+        .savings-badge {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border-radius: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        /* 动画 */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header>
+            <h1>Azure 服务 → Microsoft Fabric<br>迁移黄金机会</h1>
+            <p>将分散的 Azure 组件整合为统一平台,降本增效的最佳时机</p>
+        </header>
+        
+        <!-- Azure 服务对照表 -->
+        <section>
+            <div class="section-title">
+                <div class="section-icon">🔄</div>
+                <h2>Azure 组件 → Fabric 功能对照</h2>
+            </div>
+            
+            <div class="services-grid">
+                <!-- 1. Azure Synapse Analytics -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">📊</div>
+                        <div class="service-name">Azure Synapse Analytics</div>
+                    </div>
+                    <p class="service-purpose">企业级数据仓库,支持大规模 SQL 分析</p>
+                    
+                    <div class="arrow-container">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    
+                    <div class="fabric-feature">
+                        <div class="fabric-feature-title">Fabric Data Warehouse</div>
+                        <p style="color: #64748b; font-size: 0.875rem;">SQL 仓库 + Direct Lake 模式</p>
+                    </div>
+                    
+                    <span class="customer-tag">大量结构化数据 + BI 报表</span>
+                </div>
+                
+                <!-- 2. Azure Data Factory -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">🔧</div>
+                        <div class="service-name">Azure Data Factory</div>
+                    </div>
+                    <p class="service-purpose">ETL/ELT 数据集成,跨系统数据搬运</p>
+                    
+                    <div class="arrow-container">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    
+                    <div class="fabric-feature">
+                        <div class="fabric-feature-title">Fabric Data Factory</div>
+                        <p style="color: #64748b; font-size: 0.875rem;">数据集成 + 无缝 OneLake 连接</p>
+                    </div>
+                    
+                    <span class="customer-tag">多数据源(CRM/ERP/数据库)</span>
+                </div>
+                
+                <!-- 3. Azure Data Lake Storage -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">💾</div>
+                        <div class="service-name">Azure Data Lake Storage</div>
+                    </div>
+                    <p class="service-purpose">存储大规模非结构化或半结构化数据</p>
+                    
+                    <div class="arrow-container">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    
+                    <div class="fabric-feature">
+                        <div class="fabric-feature-title">OneLake</div>
+                        <p style="color: #64748b; font-size: 0.875rem;">统一数据湖 + Delta Parquet</p>
+                    </div>
+                    
+                    <span class="customer-tag">大数据场景 + IoT/日志数据</span>
+                </div>
+                
+                <!-- 4. Azure Databricks -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">⚡</div>
+                        <div class="service-name">Azure Databricks</div>
+                    </div>
+                    <p class="service-purpose">基于 Apache Spark 的大数据处理和机器学习</p>
+                    
+                    <div class="arrow-container">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    
+                    <div class="fabric-feature">
+                        <div class="fabric-feature-title">Fabric Data Engineering</div>
+                        <p style="color: #64748b; font-size: 0.875rem;">Spark 环境 + Notebook</p>
+                    </div>
+                    
+                    <span class="customer-tag">数据科学 + 机器学习 + 批处理</span>
+                </div>
+                
+                <!-- 5. Azure Stream Analytics -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">🌊</div>
+                        <div class="service-name">Azure Stream Analytics</div>
+                    </div>
+                    <p class="service-purpose">实时流式数据处理</p>
+                    
+                    <div class="arrow-container">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    
+                    <div class="fabric-feature">
+                        <div class="fabric-feature-title">Fabric Real-Time Analytics</div>
+                        <p style="color: #64748b; font-size: 0.875rem;">实时数据流 + KQL 查询</p>
+                    </div>
+                    
+                    <span class="customer-tag">IoT + 金融交易 + 实时监控</span>
+                </div>
+                
+                <!-- 6. Azure Machine Learning -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">🤖</div>
+                        <div class="service-name">Azure Machine Learning</div>
+                    </div>
+                    <p class="service-purpose">模型训练、部署和管理</p>
+                    
+                    <div class="arrow-container">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    
+                    <div class="fabric-feature">
+                        <div class="fabric-feature-title">Fabric Data Science</div>
+                        <p style="color: #64748b; font-size: 0.875rem;">AI 模型 + MLflow 集成</p>
+                    </div>
+                    
+                    <span class="customer-tag">AI 项目 + 预测分析</span>
+                </div>
+                
+                <!-- 7. Power BI Premium -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon">📈</div>
+                        <div class="service-name">Power BI Premium</div>
+                    </div>
+                    <p class="service-purpose">商业智能和可视化</p>
+                    
+                    <div class="arrow-container">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    
+                    <div class="fabric-feature">
+                        <div class="fabric-feature-title">Fabric Power BI</div>
+                        <p style="color: #64748b; font-size: 0.875rem;">BI 报表 + Direct Lake 加速</p>
+                    </div>
+                    
+                    <span class="customer-tag">业务分析 + 管理报表</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 黄金机会对比 -->
+        <section class="opportunity-section">
+            <div class="section-title">
+                <div class="section-icon">💎</div>
+                <h2>为什么是黄金迁移机会?</h2>
+            </div>
+            
+            <div class="comparison-grid">
+                <!-- 客户痛点 -->
+                <div class="pain-points">
+                    <div class="comparison-title">
+                        <span class="pain-icon">⚠️</span>
+                        <span>客户痛点</span>
+                    </div>
+                    
+                    <div class="point-item">
+                        <div class="point-bullet pain-bullet">1</div>
+                        <div class="point-content">
+                            <h4>多个服务分散管理</h4>
+                            <p>Synapse、Data Factory、ADLS、Databricks 各自独立,需要在多个控制台间切换,学习成本高</p>
+                        </div>
+                    </div>
+                    
+                    <div class="point-item">
+                        <div class="point-bullet pain-bullet">2</div>
+                        <div class="point-content">
+                            <h4>成本高昂</h4>
+                            <p>每个服务单独计费,容量规划复杂,经常出现资源闲置或不足的情况</p>
+                        </div>
+                    </div>
+                    
+                    <div class="point-item">
+                        <div class="point-bullet pain-bullet">3</div>
+                        <div class="point-content">
+                            <h4>数据孤岛严重</h4>
+                            <p>ADLS、Synapse、Databricks 之间需要频繁的 ETL 搬运,数据延迟高,治理困难</p>
+                        </div>
+                    </div>
+                    
+                    <div class="point-item">
+                        <div class="point-bullet pain-bullet">4</div>
+                        <div class="point-content">
+                            <h4>缺乏统一安全治理</h4>
+                            <p>权限管理分散,数据血缘追踪困难,合规性风险高</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Fabric 卖点 -->
+                <div class="fabric-benefits">
+                    <div class="comparison-title">
+                        <span class="benefit-icon">✨</span>
+                        <span>Fabric 卖点</span>
+                    </div>
+                    
+                    <div class="point-item">
+                        <div class="point-bullet benefit-bullet">✓</div>
+                        <div class="point-content">
+                            <h4>统一 SaaS 平台</h4>
+                            <p>整合 Synapse、Data Factory、ADLS、Databricks 等功能,一个控制台管理所有数据工作负载</p>
+                        </div>
+                    </div>
+                    
+                    <div class="point-item">
+                        <div class="point-bullet benefit-bullet">✓</div>
+                        <div class="point-content">
+                            <h4>统一容量定价</h4>
+                            <p>按容量单元(CU)计费,弹性伸缩,避免资源浪费,成本可降低 30-40%</p>
+                        </div>
+                    </div>
+                    
+                    <div class="point-item">
+                        <div class="point-bullet benefit-bullet">✓</div>
+                        <div class="point-content">
+                            <h4>OneLake 消除数据孤岛</h4>
+                            <p>统一的 Delta Lake 存储,所有服务共享同一份数据,零 ETL,实时访问</p>
+                        </div>
+                    </div>
+                    
+                    <div class="point-item">
+                        <div class="point-bullet benefit-bullet">✓</div>
+                        <div class="point-content">
+                            <h4>AI Copilot 提升生产力</h4>
+                            <p>自动生成 SQL、DAX、Python 代码,预测模型推荐,降低技能门槛</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 销售话术流程 -->
+        <section class="sales-flow">
+            <div class="section-title">
+                <div class="section-icon">💬</div>
+                <h2>销售话术四步流程</h2>
+            </div>
+            
+            <div class="flow-steps">
+                <!-- 步骤1:开场 -->
+                <div class="flow-step">
+                    <div class="step-header" onclick="toggleStep(this)">
+                        <div class="step-title-group">
+                            <div class="step-number">1</div>
+                            <div class="step-title">开场:建立共鸣</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-content-inner">
+                            <div class="script-text">
+                                <p><strong>"您好,我看到您之前在使用 Azure Synapse、Data Factory 和 ADLS,这说明您已经在构建企业级数据平台。"</strong></p>
+                                <p style="margin-top: 1rem;">"请问,您是否觉得这些服务之间的集成和管理有点复杂?特别是在数据量增长和业务加速的时候?"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 步骤2:痛点引导 -->
+                <div class="flow-step">
+                    <div class="step-header" onclick="toggleStep(this)">
+                        <div class="step-title-group">
+                            <div class="step-number">2</div>
+                            <div class="step-title">痛点引导:挖掘需求</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-content-inner">
+                            <div class="script-text">
+                                <p><strong>"很多客户在使用多个 Azure 服务时会遇到这些问题:"</strong></p>
+                                <ul style="margin: 1rem 0 1rem 1.5rem; line-height: 2;">
+                                    <li><strong>数据分散</strong>,ETL 搬运频繁,延迟高</li>
+                                    <li><strong>成本高</strong>,每个服务单独计费,容量规划困难</li>
+                                    <li><strong>缺乏统一的安全治理</strong>和 AI 能力</li>
+                                </ul>
+                                <p>"这些问题在数据量增长和业务加速时会更加明显。您是否也遇到过类似的挑战?"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 步骤3:价值呈现 -->
+                <div class="flow-step">
+                    <div class="step-header" onclick="toggleStep(this)">
+                        <div class="step-title-group">
+                            <div class="step-number">3</div>
+                            <div class="step-title">价值呈现:展示方案</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-content-inner">
+                            <div class="script-text">
+                                <p><strong>"Microsoft Fabric 将您熟悉的 Azure 服务(Synapse、Data Factory、ADLS、Databricks)整合到一个平台,提供:"</strong></p>
+                                <ul style="margin: 1rem 0 1rem 1.5rem; line-height: 2;">
+                                    <li><strong>OneLake 统一存储</strong>,消除数据孤岛,零 ETL</li>
+                                    <li><strong>Direct Lake 模式</strong>,Power BI 报表从"小时级刷新"变成"秒级响应"</li>
+                                    <li><strong>AI Copilot</strong>,自动生成 SQL、DAX、预测模型</li>
+                                    <li><strong>统一容量</strong>,降低成本 30-40%,简化管理</li>
+                                </ul>
+                                <p style="margin-top: 1rem;"><strong>"这意味着,您可以在现有投资的基础上,获得更高的性能、更低的成本和更强的 AI 能力。"</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 步骤4:行动引导 -->
+                <div class="flow-step">
+                    <div class="step-header" onclick="toggleStep(this)">
+                        <div class="step-title-group">
+                            <div class="step-number">4</div>
+                            <div class="step-title">行动引导:促成合作</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-content-inner">
+                            <div class="script-text">
+                                <p><strong>"我们可以帮您做一个 Fabric 与现有 Azure 架构的对比演示,看看如何:"</strong></p>
+                                <ul style="margin: 1rem 0 1rem 1.5rem; line-height: 2;">
+                                    <li>简化您的数据平台管理</li>
+                                    <li>降低 30-40% 的运营成本</li>
+                                    <li>将报表性能提升 10-100 倍</li>
+                                </ul>
+                                <p style="margin-top: 1rem;"><strong>"您觉得什么时候方便安排?我们可以根据您的业务场景定制演示内容。"</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ROI 计算器 -->
+        <section class="roi-calculator">
+            <div class="roi-title">💰 成本对比示例</div>
+            
+            <div class="roi-comparison">
+                <div class="cost-card">
+                    <div class="cost-label">Azure 多服务成本</div>
+                    <div class="cost-amount cost-before">$50K</div>
+                    <div class="cost-breakdown">
+                        • Synapse: $15K/月<br>
+                        • Data Factory: $8K/月<br>
+                        • ADLS: $5K/月<br>
+                        • Databricks: $12K/月<br>
+                        • Stream Analytics: $6K/月<br>
+                        • Azure ML: $4K/月
+                    </div>
+                </div>
+                
+                <div class="vs-divider">VS</div>
+                
+                <div class="cost-card">
+                    <div class="cost-label">Fabric 统一容量</div>
+                    <div class="cost-amount cost-after">$30K</div>
+                    <div class="cost-breakdown">
+                        • F64 容量单元<br>
+                        • 包含所有工作负载<br>
+                        • 弹性伸缩<br>
+                        • 零 ETL 成本<br>
+                        • 统一管理<br>
+                        • AI Copilot 包含
+                    </div>
+                </div>
+            </div>
+            
+            <div class="savings-badge">
+                💡 预计节省 40% 成本 + 10倍性能提升
+            </div>
+        </section>
+    </div>
+    
+    <script>
+        function toggleStep(header) {
+            const step = header.parentElement;
+            const allSteps = document.querySelectorAll('.flow-step');
+            
+            // 如果点击的是已展开的,则收起
+            if (step.classList.contains('active')) {
+                step.classList.remove('active');
+            } else {
+                // 收起所有其他步骤
+                allSteps.forEach(s => s.classList.remove('active'));
+                // 展开当前步骤
+                step.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>

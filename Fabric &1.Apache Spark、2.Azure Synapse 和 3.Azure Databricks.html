@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大数据架构图解：Spark vs Databricks vs Synapse 演进至 Fabric</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* SaaS 风格底层网格背景 */
+        body {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(203, 213, 225, 0.4) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(203, 213, 225, 0.4) 1px, transparent 1px);
+            background-size: 32px 32px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #0f172a;
+        }
+
+        /* 隐藏滚动条但保留功能 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* 核心交互逻辑：发光高亮类 */
+        .highlight-spark {
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.4), 0 20px 25px -5px rgba(0, 0, 0, 0.1) !important;
+            border-color: #f59e0b !important;
+            transform: scale(1.03) !important;
+            z-index: 30;
+            background-color: #fffbeb !important;
+        }
+        
+        .highlight-databricks {
+            box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.4), 0 20px 25px -5px rgba(0, 0, 0, 0.1) !important;
+            border-color: #e11d48 !important;
+            transform: scale(1.03) !important;
+            z-index: 30;
+            background-color: #fff1f2 !important;
+        }
+
+        .highlight-synapse {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.4), 0 20px 25px -5px rgba(0, 0, 0, 0.1) !important;
+            border-color: #2563eb !important;
+            transform: scale(1.03) !important;
+            z-index: 30;
+            background-color: #eff6ff !important;
+        }
+
+        .highlight-fabric {
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.5), 0 20px 25px -5px rgba(0, 0, 0, 0.1) !important;
+            border-color: #8b5cf6 !important;
+            transform: scale(1.03) !important;
+            z-index: 40;
+            background-color: #f5f3ff !important;
+        }
+
+        /* 源节点激活状态 */
+        .source-active {
+            box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.2) !important;
+            transform: translateY(-4px) !important;
+        }
+
+        /* 背景模糊遮罩 (非激活状态弱化) */
+        .dimmed {
+            opacity: 0.35;
+            filter: grayscale(30%);
+            transform: scale(0.98);
+        }
+
+        /* 基础平滑过渡 */
+        .interactive-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, box-shadow, opacity;
+        }
+
+        /* 连线动画 */
+        .line-flow {
+            stroke-dasharray: 8;
+            animation: flow 1.5s linear infinite;
+        }
+        @keyframes flow {
+            from { stroke-dashoffset: 16; }
+            to { stroke-dashoffset: 0; }
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="antialiased pb-24">
+
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+        
+        <!-- 页头区 -->
+        <header class="text-center mb-16 relative">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-sm font-bold mb-6 shadow-sm tracking-wider">
+                <svg class="w-4 h-4 text-violet-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path></svg>
+                数据架构演进图谱
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-slate-900">
+                Spark <span class="text-slate-300 font-light mx-2">|</span> Databricks <span class="text-slate-300 font-light mx-2">|</span> Synapse <span class="text-slate-300 font-light mx-2">➔</span> <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-indigo-600">Fabric</span>
+            </h1>
+            <p class="text-lg text-slate-500 max-w-4xl mx-auto">
+                从“底层开源引擎”到“独立商业数据平台”，最终演进为“大一统 SaaS 数据与 AI 底座”的完整图解。
+            </p>
+        </header>
+
+        <!-- 模块一：核心概念卡片 (Definitions) - 扩展为 4 个 -->
+        <section class="mb-20">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- Spark Definition -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-amber-500 border-x border-b border-slate-200 interactive-card cursor-pointer source-card flex flex-col" data-hover="concept-spark">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 border border-amber-100 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <span class="px-2 py-1 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-md uppercase">开源引擎</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Apache Spark</h3>
+                    <p class="text-xs text-slate-600 mb-4 flex-grow leading-relaxed">
+                        <strong class="text-amber-600">分布式计算框架</strong>。利用内存计算加速大规模数据处理，支持批处理、流处理(Streaming)与机器学习(MLlib)。<br>
+                        <span class="block mt-2 text-slate-500">▶ 场景：大规模 ETL、模型训练、实时日志分析。</span>
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs text-slate-500 flex gap-2">
+                        <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8z"></path></svg>
+                        比喻：汽车的 <b>V8 发动机</b>。性能极强，但需自己造车架。
+                    </div>
+                </div>
+
+                <!-- Synapse Definition -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-blue-600 border-x border-b border-slate-200 interactive-card cursor-pointer source-card flex flex-col" data-hover="concept-synapse">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4"></path></svg>
+                        </div>
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 text-[10px] font-bold rounded-md uppercase">企业数仓</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Azure Synapse</h3>
+                    <p class="text-xs text-slate-600 mb-4 flex-grow leading-relaxed">
+                        <strong class="text-blue-600">云端企业级数据仓库</strong>(原SQL DW)。MPP 架构，SQL 优先，专注结构化数据分析，并内置数据集成管道无缝连接 Power BI。<br>
+                        <span class="block mt-2 text-slate-500">▶ 场景：企业级数仓、财务报表、历史结构化分析。</span>
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs text-slate-500 flex gap-2">
+                        <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8z"></path></svg>
+                        比喻：<b>微软高配重卡/SUV</b>。载货(数据)量大，自带 BI 大屏内饰。
+                    </div>
+                </div>
+
+                <!-- Databricks Definition -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-rose-600 border-x border-b border-slate-200 interactive-card cursor-pointer source-card flex flex-col" data-hover="concept-databricks">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 border border-rose-100 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        </div>
+                        <span class="px-2 py-1 bg-rose-100 text-rose-800 text-[10px] font-bold rounded-md uppercase">大数据&AI平台</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Azure Databricks</h3>
+                    <p class="text-xs text-slate-600 mb-4 flex-grow leading-relaxed">
+                        基于 Spark 深度魔改的商业云平台。结合了分布式计算能力与 AI 工具（内置 MLflow），提供 Notebook 顶级开发体验。<br>
+                        <span class="block mt-2 text-slate-500">▶ 场景：复杂 ETL、数据科学、AI 模型开发部署。</span>
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs text-slate-500 flex gap-2">
+                        <svg class="w-4 h-4 text-rose-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8z"></path></svg>
+                        比喻：基于 V8 爆改的 <b>保时捷跑车</b>。出厂即巅峰，专为极客与 AI 设计。
+                    </div>
+                </div>
+
+                <!-- Fabric Definition (The Ultimate) -->
+                <div class="bg-white rounded-2xl p-6 shadow-xl border-t-4 border-violet-600 border-x border-b border-slate-200 interactive-card cursor-pointer source-card flex flex-col relative overflow-hidden" data-hover="concept-fabric">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-violet-100 rounded-full opacity-50 pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-4 relative z-10">
+                        <div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center text-violet-600 border border-violet-200 shadow-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                        </div>
+                        <span class="px-2 py-1 bg-violet-600 text-white text-[10px] font-bold rounded-md uppercase animate-pulse">统一数据底座</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2 relative z-10">Microsoft Fabric</h3>
+                    <p class="text-xs text-slate-600 mb-4 flex-grow leading-relaxed relative z-10">
+                        <strong class="text-violet-600">下一代 All-in-One SaaS 平台</strong>。将前三者的能力彻底整合，共享 OneLake 底座。无服务器、免 ETL 搬运、内置 AI Copilot。<br>
+                        <span class="block mt-2 text-slate-500">▶ 场景：企业全角色端到端数据分析、降本增效。</span>
+                    </p>
+                    <div class="bg-violet-50 p-3 rounded-lg border border-violet-100 text-xs text-violet-700 flex gap-2 relative z-10 font-medium">
+                        <svg class="w-4 h-4 text-violet-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8z"></path></svg>
+                        比喻：<b>超级航空母舰</b>。自带油库(OneLake)、可停跑车、卡车，全舰统一指挥(Copilot)。
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 模块二：可视化拓扑架构 (The Visual Core) - 极简紧凑版 -->
+        <section class="mb-20 relative">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">技术架构演进图</h2>
+                <p class="text-slate-500 text-sm mt-1">鼠标悬停卡片，查看从引擎到 SaaS 大一统的收编路线</p>
+            </div>
+
+            <!-- 极致收紧内边距，保持 max-w-4xl 原宽度，极度紧凑的弹性布局 -->
+            <div class="relative bg-white py-6 px-4 rounded-3xl border border-slate-200 shadow-md max-w-4xl mx-auto overflow-hidden">
+                
+                <!-- SVG 连线背景：校准高度比例，适应更紧凑的垂直空间 -->
+                <svg class="absolute inset-0 w-full h-full z-0 pointer-events-none">
+                    
+                    <!-- Spark to Databricks (Bottom to Mid-Left) -->
+                    <path d="M 50% 88% C 50% 69%, 25% 69%, 25% 50%" fill="none" stroke="#e2e8f0" stroke-width="3" />
+                    <path class="target-line concept-databricks concept-spark hidden" d="M 50% 88% C 50% 69%, 25% 69%, 25% 50%" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" />
+                    
+                    <!-- Spark to Synapse (Bottom to Mid-Right) -->
+                    <path d="M 50% 88% C 50% 69%, 75% 69%, 75% 50%" fill="none" stroke="#e2e8f0" stroke-width="3" />
+                    <path class="target-line concept-synapse concept-spark hidden" d="M 50% 88% C 50% 69%, 75% 69%, 75% 50%" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" />
+
+                    <!-- Databricks (Capabilities) to Fabric (Mid-Left to Top) -->
+                    <path d="M 25% 50% C 25% 31%, 50% 31%, 50% 12%" fill="none" stroke="#e2e8f0" stroke-width="3" />
+                    <path class="target-line concept-fabric concept-databricks hidden" d="M 25% 50% C 25% 31%, 50% 31%, 50% 12%" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" />
+
+                    <!-- Synapse to Fabric (Mid-Right to Top) -->
+                    <path d="M 75% 50% C 75% 31%, 50% 31%, 50% 12%" fill="none" stroke="#e2e8f0" stroke-width="3" />
+                    <path class="target-line concept-fabric concept-synapse hidden" d="M 75% 50% C 75% 31%, 50% 31%, 50% 12%" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" />
+                </svg>
+
+                <!-- 极小的 gap-4，让三层几乎贴合 -->
+                <div class="relative z-10 flex flex-col items-center gap-4 w-full">
+                    
+                    <!-- 第一行：终极层 Microsoft Fabric -->
+                    <div class="flex flex-col items-center w-full z-20">
+                        <!-- 恢复较宽的 w-72，但内部高度极致压缩 (标题与图标水平并排) -->
+                        <div class="bg-white border-2 border-violet-300 rounded-xl p-3 shadow-md w-72 text-center interactive-card target-node concept-fabric relative mt-2">
+                            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-violet-600 text-white px-2 py-0.5 text-[10px] font-bold rounded-full shadow-sm whitespace-nowrap">
+                                终极 SaaS 大一统
+                            </div>
+                            <div class="flex items-center justify-center gap-2 mt-1 mb-1">
+                                <div class="w-8 h-8 rounded-full bg-violet-100 flex items-center justify-center text-violet-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-base m-0">Microsoft Fabric</h4>
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight m-0">整合所有底层引擎能力。拥有 OneLake 统一底座与无服务器计算，自带 AI Copilot。</p>
+                        </div>
+                    </div>
+
+                    <!-- 第二行：商业层 Databricks & Synapse -->
+                    <div class="flex w-full justify-around items-center z-20 px-4">
+                        <!-- 商业层左：Databricks -->
+                        <div class="bg-white border-2 border-slate-200 rounded-xl p-3 shadow-sm w-64 text-center interactive-card target-node concept-databricks concept-fabric">
+                            <div class="flex items-center justify-center gap-2 mb-1">
+                                <div class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-sm m-0">Databricks PaaS</h4>
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight m-0">独立 AI 平台。其 Spark 能力在 Fabric 演变为 Data Engineering 模块。</p>
+                        </div>
+
+                        <!-- 商业层右：Synapse -->
+                        <div class="bg-white border-2 border-slate-200 rounded-xl p-3 shadow-sm w-64 text-center interactive-card target-node concept-synapse concept-fabric">
+                            <div class="flex items-center justify-center gap-2 mb-1">
+                                <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4"></path></svg>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-sm m-0">Azure Synapse</h4>
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight m-0">SQL 数仓。其 MPP 架构能力在 Fabric 直接演变为 Data Warehouse。</p>
+                        </div>
+                    </div>
+
+                    <!-- 第三行：底层基础 Apache Spark -->
+                    <div class="flex flex-col items-center w-full z-20 mb-1">
+                        <div class="bg-white border-2 border-slate-200 rounded-xl p-3 shadow-sm w-64 text-center interactive-card target-node concept-spark concept-databricks concept-synapse concept-fabric relative mt-2">
+                            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-amber-100 text-amber-700 px-2 py-0.5 text-[10px] font-bold rounded-full border border-amber-200 whitespace-nowrap">
+                                共同计算基座 (Engine)
+                            </div>
+                            <div class="flex items-center justify-center gap-2 mt-1 mb-1">
+                                <div class="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-sm m-0">开源 Apache Spark</h4>
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight m-0">提供内存计算模型。不仅是 Databricks/Synapse 的底层，也是 Fabric 基石。</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 模块三：业务特性深度对比表格 (Comprehensive Matrix) -->
+        <section class="mb-20">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">全景对决：核心能力与受众矩阵</h2>
+            </div>
+
+            <div class="overflow-x-auto bg-white rounded-2xl shadow-sm border border-slate-200">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50">
+                            <th class="p-4 border-b border-slate-200 font-semibold text-slate-500 w-[15%]">平台</th>
+                            <th class="p-4 border-b border-slate-200 font-semibold text-slate-500 w-[20%]">定位</th>
+                            <th class="p-4 border-b border-slate-200 font-semibold text-slate-500 w-[45%]">核心能力</th>
+                            <th class="p-4 border-b border-slate-200 font-semibold text-slate-500 w-[20%]">典型用户</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        <!-- Spark -->
+                        <tr class="hover:bg-amber-50/50 transition-colors interactive-card cursor-pointer source-card" data-hover="concept-spark">
+                            <td class="p-4 border-b border-slate-100 font-bold text-amber-600 flex items-center gap-2">
+                                <div class="w-2 h-2 rounded-full bg-amber-500"></div> Apache Spark
+                            </td>
+                            <td class="p-4 border-b border-slate-100 text-slate-700">开源计算引擎</td>
+                            <td class="p-4 border-b border-slate-100 text-slate-600">
+                                分布式计算、大规模数据批处理 (Batch)、流处理 (Streaming)
+                            </td>
+                            <td class="p-4 border-b border-slate-100 text-slate-700 font-medium">大数据工程师</td>
+                        </tr>
+                        
+                        <!-- Synapse -->
+                        <tr class="hover:bg-blue-50/50 transition-colors interactive-card cursor-pointer source-card" data-hover="concept-synapse">
+                            <td class="p-4 border-b border-slate-100 font-bold text-blue-600 flex items-center gap-2">
+                                <div class="w-2 h-2 rounded-full bg-blue-500"></div> Azure Synapse
+                            </td>
+                            <td class="p-4 border-b border-slate-100 text-slate-700">云数据仓库</td>
+                            <td class="p-4 border-b border-slate-100 text-slate-600">
+                                T-SQL 优先的结构化数据分析、MPP 大规模并行处理、BI 报表无缝集成
+                            </td>
+                            <td class="p-4 border-b border-slate-100 text-slate-700 font-medium">BI 团队、SQL 用户</td>
+                        </tr>
+
+                        <!-- Databricks -->
+                        <tr class="hover:bg-rose-50/50 transition-colors interactive-card cursor-pointer source-card" data-hover="concept-databricks">
+                            <td class="p-4 border-b border-slate-100 font-bold text-rose-600 flex items-center gap-2">
+                                <div class="w-2 h-2 rounded-full bg-rose-500"></div> Azure Databricks
+                            </td>
+                            <td class="p-4 border-b border-slate-100 text-slate-700">大数据 & AI 平台</td>
+                            <td class="p-4 border-b border-slate-100 text-slate-600">
+                                强化的 Spark 引擎 + AI 模型训练部署 + Notebook 交互式协作
+                            </td>
+                            <td class="p-4 border-b border-slate-100 text-slate-700 font-medium">数据科学家、AI工程师</td>
+                        </tr>
+
+                        <!-- Fabric -->
+                        <tr class="hover:bg-violet-50 transition-colors bg-violet-50/30 interactive-card cursor-pointer source-card border-l-4 border-l-violet-500" data-hover="concept-fabric">
+                            <td class="p-4 border-b border-slate-100 font-extrabold text-violet-700 flex items-center gap-2">
+                                <div class="w-2 h-2 rounded-full bg-violet-600 animate-ping"></div> Microsoft Fabric
+                            </td>
+                            <td class="p-4 border-b border-slate-100 text-violet-900 font-semibold">大一统数据平台</td>
+                            <td class="p-4 border-b border-slate-100 text-violet-800 font-medium">
+                                <span class="bg-white px-2 py-0.5 rounded border border-violet-200 text-xs mr-1">OneLake 底座</span>
+                                <span class="bg-white px-2 py-0.5 rounded border border-violet-200 text-xs mr-1">无服务器 Spark</span>
+                                <span class="bg-white px-2 py-0.5 rounded border border-violet-200 text-xs mr-1">全栈 SQL</span>
+                                <span class="bg-white px-2 py-0.5 rounded border border-violet-200 text-xs mr-1">AI Copilot</span>
+                                <span class="bg-white px-2 py-0.5 rounded border border-violet-200 text-xs">Power BI 融合</span>
+                            </td>
+                            <td class="p-4 border-b border-slate-100 text-violet-900 font-bold">企业全数据角色</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 模块四：实战转化话术 (Sales Pitches) -->
+        <section>
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                一句话制胜：向 Fabric 迁移的绝杀话术
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- If Spark -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 relative group hover:border-amber-400 hover:shadow-md transition-all">
+                    <div class="absolute top-0 right-0 bg-slate-100 px-3 py-1 rounded-bl-xl rounded-tr-xl text-xs font-bold text-slate-500 group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors">
+                        针对 Spark 开源用户
+                    </div>
+                    <p class="text-slate-600 text-sm mt-4 leading-relaxed">
+                        “您目前在自己维护 Spark 引擎，运维负担很重吧？<br>
+                        <strong class="text-slate-800 mt-2 block group-hover:text-amber-600 transition-colors">➔ 迁移到 Fabric，您可以获得『无服务器(Serverless) Spark』，不仅零运维、秒级启动，而且按需计费能极大降低成本。</strong>”
+                    </p>
+                </div>
+
+                <!-- If Synapse -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 relative group hover:border-blue-400 hover:shadow-md transition-all">
+                    <div class="absolute top-0 right-0 bg-slate-100 px-3 py-1 rounded-bl-xl rounded-tr-xl text-xs font-bold text-slate-500 group-hover:bg-blue-100 group-hover:text-blue-700 transition-colors">
+                        针对 Synapse DW 用户
+                    </div>
+                    <p class="text-slate-600 text-sm mt-4 leading-relaxed">
+                        “传统数仓处理数据往往面临严重的 ETL 数据搬运痛点。<br>
+                        <strong class="text-slate-800 mt-2 block group-hover:text-blue-600 transition-colors">➔ 迁移到 Fabric，您将拥有性能更强劲的『新一代 SQL 数仓』+『OneLake 统一存储』，彻底告别数据冗余搬运，直接对接 Power BI。</strong>”
+                    </p>
+                </div>
+
+                <!-- If Databricks -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 relative group hover:border-rose-400 hover:shadow-md transition-all">
+                    <div class="absolute top-0 right-0 bg-slate-100 px-3 py-1 rounded-bl-xl rounded-tr-xl text-xs font-bold text-slate-500 group-hover:bg-rose-100 group-hover:text-rose-700 transition-colors">
+                        针对 Databricks 用户
+                    </div>
+                    <p class="text-slate-600 text-sm mt-4 leading-relaxed">
+                        “Databricks 非常强大，但在工具间协作和业务流转时门槛较高。<br>
+                        <strong class="text-slate-800 mt-2 block group-hover:text-rose-600 transition-colors">➔ Fabric 为您提供同样的 Spark 算力，但额外附赠了内置的『AI Copilot』降低代码门槛，同时与 M365/Power BI 生态实现无缝闭环流转。</strong>”
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 交互核心引擎 JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sourceCards = document.querySelectorAll('.source-card');
+            
+            // 拓扑图节点与连线
+            const topNodes = document.querySelectorAll('.target-node');
+            const targetLines = document.querySelectorAll('.target-line');
+
+            sourceCards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    // 获取自定义属性
+                    const hoverData = card.getAttribute('data-hover');
+                    
+                    card.classList.add('source-active');
+
+                    // ==========================================
+                    // 逻辑 1: 处理顶部的 "概念澄清" 卡片或表格行的悬停
+                    // ==========================================
+                    if (hoverData && hoverData.startsWith('concept-')) {
+                        topNodes.forEach(node => {
+                            // 判断拓扑图节点是否包含该类名
+                            if (node.classList.contains(hoverData)) {
+                                // 根据不同品牌添加不同颜色的高亮
+                                if (hoverData === 'concept-spark') node.classList.add('highlight-spark');
+                                if (hoverData === 'concept-databricks') node.classList.add('highlight-databricks');
+                                if (hoverData === 'concept-synapse') node.classList.add('highlight-synapse');
+                                if (hoverData === 'concept-fabric') node.classList.add('highlight-fabric');
+                            } else {
+                                node.classList.add('dimmed');
+                            }
+                        });
+
+                        // 显示底层的连线动画
+                        targetLines.forEach(line => {
+                            // 当悬停具体组件时点亮对应的线，或者当悬停Fabric时点亮指向Fabric的所有线
+                            if (line.classList.contains(hoverData) || 
+                               (hoverData === 'concept-fabric' && (line.classList.contains('concept-databricks') || line.classList.contains('concept-synapse')))) {
+                                line.classList.remove('hidden');
+                                line.classList.add('line-flow');
+                                
+                                // Fabric 特殊处理：如果是Fabric，点亮所有连线
+                                if(hoverData === 'concept-fabric') {
+                                    line.classList.remove('hidden');
+                                    line.classList.add('line-flow');
+                                }
+                            }
+                        });
+                        
+                        // 让其他没被悬停的源定义卡片及表格行变暗
+                        sourceCards.forEach(otherCard => {
+                            if (otherCard.getAttribute('data-hover') && otherCard.getAttribute('data-hover').startsWith('concept-') && otherCard !== card) {
+                                otherCard.classList.add('dimmed');
+                            }
+                        });
+                    }
+                });
+
+                // 鼠标移出：全面恢复初始状态
+                card.addEventListener('mouseleave', () => {
+                    card.classList.remove('source-active');
+
+                    // 恢复拓扑图
+                    topNodes.forEach(node => {
+                        node.classList.remove('highlight-spark', 'highlight-databricks', 'highlight-synapse', 'highlight-fabric', 'dimmed');
+                    });
+                    targetLines.forEach(line => {
+                        line.classList.add('hidden');
+                        line.classList.remove('line-flow');
+                    });
+
+                    // 恢复所有源卡片
+                    sourceCards.forEach(otherCard => {
+                        otherCard.classList.remove('dimmed');
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

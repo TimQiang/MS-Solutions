@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure 与 Fabric 架构运行逻辑深度解析</title>
+    <style>
+        :root {
+            --azure-blue: #0078D4;
+            --fabric-teal: #0F6C64;
+            --powerbi-yellow: #F2C811;
+            --bg-light: #F8F9FA;
+            --border-color: #E0E0E0;
+            --text-main: #201F1E;
+            --text-muted: #605E5C;
+            --highlight-bg: #E1DFDD;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: #EDF2F6;
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header-title h1 {
+            color: #1A1A1A;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 1.1em;
+            max-width: 800px;
+        }
+
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* 架构卡片通用样式 */
+        .arch-card {
+            flex: 1;
+            min-width: 350px;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+
+        .arch-title {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .traditional-arch .arch-title { color: var(--azure-blue); }
+        .fabric-arch .arch-title { color: var(--fabric-teal); }
+
+        /* 交互映射通用节点 */
+        .node {
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background-color: var(--bg-light);
+            text-align: center;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .node:hover, .node.active-highlight {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* 传统架构样式 (流式/管道) */
+        .pipeline-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .pipeline-container .node {
+            width: 80%;
+            border-color: var(--border-color);
+        }
+
+        .arrow-down {
+            width: 2px;
+            height: 25px;
+            background-color: #B3B0AD;
+            position: relative;
+        }
+        .arrow-down::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: -4px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #B3B0AD transparent transparent transparent;
+        }
+
+        /* Fabric架构样式 (堆叠式/一体化) */
+        .fabric-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border: 2px dashed var(--fabric-teal);
+            border-radius: 12px;
+            padding: 20px;
+            background: rgba(15, 108, 100, 0.02);
+        }
+
+        .workloads-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .fabric-stack .node {
+            border: 1px solid rgba(15, 108, 100, 0.2);
+            background: white;
+        }
+
+        .onelake-node {
+            background: linear-gradient(135deg, var(--fabric-teal), #1E998D) !important;
+            color: white;
+            border-radius: 4px 4px 16px 16px !important;
+            font-weight: bold !important;
+            letter-spacing: 2px;
+            padding: 20px !important;
+        }
+
+        .pbi-node {
+            background-color: #FFFCE0 !important;
+            border-color: var(--powerbi-yellow) !important;
+            color: #5C4B00 !important;
+        }
+
+        /* 连线与动画映射高亮色 */
+        .active-highlight[data-map="ingest"] { border-color: #0078D4; background-color: #E5F0FF; }
+        .active-highlight[data-map="store"] { border-color: #0F6C64; background-color: #E0F5F2; }
+        .active-highlight[data-map="compute"] { border-color: #8764B8; background-color: #F1EAF9; }
+        .active-highlight[data-map="serve"] { border-color: var(--powerbi-yellow); background-color: #FFFCE0; }
+        .active-highlight.onelake-node { box-shadow: 0 0 15px rgba(15, 108, 100, 0.6); transform: scale(1.02); }
+
+        /* 运行逻辑说明区域 */
+        .logic-panel {
+            margin-top: 50px;
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logic-panel h3 {
+            margin-top: 0;
+            color: #1A1A1A;
+            border-left: 4px solid var(--fabric-teal);
+            padding-left: 10px;
+        }
+
+        .logic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .logic-card {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 8px;
+            border-top: 3px solid var(--border-color);
+        }
+        
+        .logic-card h4 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-old { color: #D13438; font-size: 0.85em; font-weight: normal; background: #FDE7E9; padding: 2px 6px; border-radius: 4px;}
+        .tag-new { color: #107C10; font-size: 0.85em; font-weight: normal; background: #DFF6DD; padding: 2px 6px; border-radius: 4px;}
+
+        .hint {
+            text-align: center;
+            color: #888;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        @media (max-width: 800px) {
+            .main-container { flex-direction: column; }
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:TimeCompleted msdt:dt="string">2026-02-28T02:37:45Z</mso:TimeCompleted>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+
+    <div class="header-title">
+        <h1>数据平台架构演进</h1>
+        <p>将鼠标悬停在上方组件，查看 <b>传统 Azure PaaS</b> 到 <b>Fabric 一体化 SaaS</b> 之间的组件映射与结构变化。</p>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- 左侧：传统 Azure 架构 -->
+        <div class="arch-card traditional-arch">
+            <div class="arch-title">传统 Azure 架构 (多组件组合)</div>
+            <div class="pipeline-container">
+                <div class="node" data-map="ingest">
+                    <b>Data Factory</b><br>
+                    <small>数据集成与编排</small>
+                </div>
+                <div class="arrow-down"></div>
+                <div class="node" data-map="store">
+                    <b>ADLS (Data Lake)</b><br>
+                    <small>底层数据湖存储</small>
+                </div>
+                <div class="arrow-down"></div>
+                <div class="node" data-map="compute">
+                    <b>Synapse / Databricks</b><br>
+                    <small>数据仓库 / Spark 计算引擎</small>
+                </div>
+                <div class="arrow-down"></div>
+                <div class="node pbi-node" data-map="serve">
+                    <b>Power BI</b><br>
+                    <small>数据可视化 (导入/DirectQuery)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：Fabric 架构 -->
+        <div class="arch-card fabric-arch">
+            <div class="arch-title">Fabric 架构 (统一 SaaS 底座)</div>
+            <div class="fabric-stack">
+                <!-- 顶层展现 -->
+                <div class="node pbi-node" data-map="serve">
+                    <b>Power BI</b><br>
+                    <small>无缝展现 (DirectLake极速直读)</small>
+                </div>
+                
+                <!-- 中层计算负载 -->
+                <div class="workloads-grid">
+                    <div class="node" data-map="ingest">
+                        <b>Data Factory</b><br><small>工作负载</small>
+                    </div>
+                    <div class="node" data-map="compute">
+                        <b>Data Engineering</b><br><small>工作负载 (Spark)</small>
+                    </div>
+                    <div class="node" data-map="compute">
+                        <b>Data Warehouse</b><br><small>工作负载 (SQL)</small>
+                    </div>
+                    <div class="node" data-map="compute">
+                        <b>Real-Time & Data Science</b><br><small>工作负载</small>
+                    </div>
+                </div>
+
+                <!-- 底层统一存储 -->
+                <div class="node onelake-node" data-map="store">
+                    OneLake<br>
+                    <span style="font-size: 0.8em; font-weight: normal; letter-spacing: normal;">One Copy of Data (唯一数据副本)</span>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 15px; color: var(--fabric-teal); font-weight: bold;">
+                单一 SaaS 平台统一安全与治理
+            </div>
+        </div>
+
+    </div>
+
+    <p class="hint">🖱️ 提示：尝试将鼠标悬停在上方架构图中的各个模块上。</p>
+
+    <!-- 运行逻辑深度解析 -->
+    <div class="logic-panel">
+        <h3>架构运行逻辑深度解析</h3>
+        <div class="logic-grid">
+            <div class="logic-card" style="border-color: #0F6C64;">
+                <h4>1. 存储逻辑的改变 <span class="tag-old">冗余</span> ➔ <span class="tag-new">统一</span></h4>
+                <p><b>传统：</b>数据需要被不断复制。例如，从 ADLS 加载到 Synapse 专用 SQL 池中，产生多份数据副本，增加存储和管理成本。</p>
+                <p><b>Fabric：</b>引入 <strong>OneLake</strong>（数据的 OneDrive）。所有工作负载原生将数据以 Delta Parquet 格式存储于 OneLake 中。<b>One Copy</b> 理念消除了数据移动和复制。</p>
+            </div>
+            
+            <div class="logic-card" style="border-color: #8764B8;">
+                <h4>2. 计算引擎的改变 <span class="tag-old">隔离孤岛</span> ➔ <span class="tag-new">共享资源</span></h4>
+                <p><b>传统：</b>您需要分别为 Data Factory、Databricks、Synapse 提供或预置计算资源（VMs/集群），且网络集成复杂（如 VNet 配置）。</p>
+                <p><b>Fabric：</b>采用 <strong>Serverless 共享容量（Capacity）</strong>。数据工程、数据仓库和数据科学无缝共享计算资源池，按需自动缩放，无需底层基础设施配置。</p>
+            </div>
+
+            <div class="logic-card" style="border-color: var(--powerbi-yellow);">
+                <h4>3. 展现与分析的改变 <span class="tag-old">导入缓慢</span> ➔ <span class="tag-new">DirectLake</span></h4>
+                <p><b>传统：</b>Power BI 想要获得高性能，必须将数据导入（Import）到内存中（耗时且限制大小），或者使用 DirectQuery（直接查库但性能受限）。</p>
+                <p><b>Fabric：</b>引入革命性的 <strong>DirectLake 模式</strong>。Power BI 的内存分析引擎直接从 OneLake 中读取底层的 Delta Parquet 文件，具备导入般的极速性能，又无需数据复制。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 交互逻辑脚本 -->
+    <script>
+        const nodes = document.querySelectorAll('.node');
+
+        nodes.forEach(node => {
+            node.addEventListener('mouseenter', () => {
+                const mapKey = node.getAttribute('data-map');
+                if (!mapKey) return;
+                
+                // 高亮所有具有相同 data-map 的元素
+                document.querySelectorAll(`.node[data-map="${mapKey}"]`).forEach(el => {
+                    el.classList.add('active-highlight');
+                });
+            });
+
+            node.addEventListener('mouseleave', () => {
+                const mapKey = node.getAttribute('data-map');
+                if (!mapKey) return;
+                
+                // 移除高亮
+                document.querySelectorAll(`.node[data-map="${mapKey}"]`).forEach(el => {
+                    el.classList.remove('active-highlight');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

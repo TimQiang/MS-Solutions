@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Fabric 的 OLAP 场景全景图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; }
+        .hover-scale { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-scale:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .bg-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        /* Engine Specific Gradients */
+        .grad-sql { background: linear-gradient(135deg, #0284c7, #2563eb); }
+        .grad-spark { background: linear-gradient(135deg, #ea580c, #dc2626); }
+        .grad-kql { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .grad-pbi { background: linear-gradient(135deg, #eab308, #ca8a04); }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="text-slate-800 min-h-screen p-4 md:p-8 bg-pattern">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header Section -->
+        <header class="text-center mb-12">
+            <div class="inline-block bg-indigo-100 text-indigo-800 px-4 py-1.5 rounded-full text-sm font-bold tracking-widest uppercase mb-4 shadow-sm border border-indigo-200">
+                Data Analytics Platform
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">
+                Fabric <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500">OLAP</span> 场景全景解析
+            </h1>
+            <p class="text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                Fabric 不是用来处理日常订单（OLTP）的。它是一个超级强大的 <strong class="text-indigo-600">OLAP 航母</strong>，内置了多种顶级分析引擎，只为解决一个核心问题：**如何从海量、复杂的历史与实时数据中，秒级榨取商业价值？**
+            </p>
+        </header>
+
+        <!-- Fabric's 4 OLAP Engines -->
+        <div class="mb-16">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                <span class="bg-indigo-600 w-2 h-6 rounded-full mr-3"></span>
+                支撑 OLAP 的四大核心计算引擎
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- SQL Engine -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 hover-scale relative overflow-hidden group">
+                    <div class="h-2 w-full absolute top-0 left-0 grad-sql"></div>
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        🗄️
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Synapse SQL 引擎</h3>
+                    <p class="text-xs text-blue-600 font-semibold mb-3">T-SQL 驱动的关系型数据仓库</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        最传统的 OLAP 方式。熟悉的 SQL 语法，强大的多表 JOIN 和聚合能力。适合结构化数据的严谨财报分析。
+                    </p>
+                </div>
+
+                <!-- Spark Engine -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 hover-scale relative overflow-hidden group">
+                    <div class="h-2 w-full absolute top-0 left-0 grad-spark"></div>
+                    <div class="w-12 h-12 bg-orange-50 text-orange-600 rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        ⚡
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Spark 引擎</h3>
+                    <p class="text-xs text-orange-600 font-semibold mb-3">大数据工程与湖仓一体 (Lakehouse)</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        基于 Apache Spark。适合处理 TB/PB 级的非结构化/半结构化数据，以及运行机器学习算法和极其复杂的并行数据清洗。
+                    </p>
+                </div>
+
+                <!-- KQL Engine -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 hover-scale relative overflow-hidden group">
+                    <div class="h-2 w-full absolute top-0 left-0 grad-kql"></div>
+                    <div class="w-12 h-12 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                        ⏱️
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Real-Time (KQL)</h3>
+                    <p class="text-xs text-teal-600 font-semibold mb-3">实时流数据分析引擎</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        专门针对海量时间序列、日志和物联网传感器（IoT）数据进行亚秒级的 OLAP 检索。无需建立复杂索引，即可实现高速全文搜寻。
+                    </p>
+                </div>
+
+                <!-- Power BI -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 hover-scale relative overflow-hidden group">
+                    <div class="h-2 w-full absolute top-0 left-0 grad-pbi"></div>
+                    <div class="w-12 h-12 bg-yellow-50 text-yellow-600 rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:bg-yellow-500 group-hover:text-white transition-colors">
+                        📊
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Power BI (语义引擎)</h3>
+                    <p class="text-xs text-yellow-600 font-semibold mb-3">全球顶尖的展现与 DAX 计算</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        OLAP 的最后一公里。利用突破性的 <strong>Direct Lake</strong> 模式，报表引擎直接扫描 OneLake 里的 Parquet 文件，瞬间完成千万级数据切片。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <div class="inline-flex items-center bg-white px-5 py-2 rounded-full shadow-sm border border-slate-200 text-sm">
+                    <span class="flex h-3 w-3 relative mr-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </span>
+                    <strong>One Copy 原则：</strong> 以上四大引擎全部读取 OneLake 中 <strong>同一份 Delta Parquet 数据</strong>，杜绝 OLAP 分析时的数据冗余与搬运。
+                </div>
+            </div>
+        </div>
+
+        <!-- Classic OLAP Scenarios in Fabric -->
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                <span class="bg-indigo-600 w-2 h-6 rounded-full mr-3"></span>
+                企业中典型的 Fabric OLAP 落地场景
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Scenario 1 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover-scale">
+                    <div class="bg-slate-50 p-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-lg">🛍️ Customer 360 (全渠道客群洞察)</h3>
+                        <span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-1 rounded-full font-bold">SQL + Power BI</span>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-sm text-slate-600 mb-4">
+                            <strong>痛点：</strong> 客户的线上购物记录在 AWS MySQL，线下门店 POS 机在本地 SQL Server，客服投诉记录在 CRM 系统。
+                        </p>
+                        <p class="text-sm text-slate-600">
+                            <strong>Fabric OLAP 解法：</strong> 
+                            利用 Shortcuts (快捷方式) 或 Dataflow 将三大数据源汇聚到 Fabric Warehouse。使用 SQL 引擎执行极其复杂的 <strong>多表关联与聚合 (JOIN & GROUP BY)</strong>，计算出每个用户的 LTV (生命周期价值)。Power BI 直连生成千人千面的精准营销报表。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Scenario 2 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover-scale">
+                    <div class="bg-slate-50 p-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-lg">🏭 制造业 IoT 实时良率监控</h3>
+                        <span class="bg-teal-100 text-teal-700 text-[10px] px-2 py-1 rounded-full font-bold">KQL + Eventstream</span>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-sm text-slate-600 mb-4">
+                            <strong>痛点：</strong> 工厂生产线每秒产生数万条设备温度、压力等时序数据。传统的 OLAP 数据库入库太慢，查昨天的数据可以，查上一秒的数据就卡死。
+                        </p>
+                        <p class="text-sm text-slate-600">
+                            <strong>Fabric OLAP 解法：</strong> 
+                            使用 Eventstream 实时接取设备数据，直接流入 Fabric Real-Time Intelligence。利用 <strong>KQL (Kusto 查询语言)</strong> 对数亿条日志进行毫秒级统计，一旦温度方差偏离正常阈值，立刻在实时仪表板报警。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Scenario 3 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover-scale">
+                    <div class="bg-slate-50 p-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-lg">💰 集团跨国财务月末结账并账</h3>
+                        <span class="bg-orange-100 text-orange-700 text-[10px] px-2 py-1 rounded-full font-bold">Spark + Lakehouse</span>
+                    </div>
+                    <div class="p-5">
+                        <p class="text-sm text-slate-600 mb-4">
+                            <strong>痛点：</strong> 跨国集团月底出财报，要处理全球几十家子公司的不同货币、不同系统（SAP, Oracle）导出的海量脏数据，传统 ETL 跑一个晚上经常崩溃。
+                        </p>
+                        <p class="text-sm text-slate-600">
+                            <strong>Fabric OLAP 解法：</strong> 
+                            使用 Fabric Data Engineering (Spark 引擎)。利用 Notebook 写 Python/Scala 代码，利用云端分布式的<strong>海量并行计算能力</strong>，瞬间完成百万级复杂行列转换、多币种汇率换算和清洗。然后将标准的“干净数据”存为金牌表 (Gold Table) 供 CFO 审查。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

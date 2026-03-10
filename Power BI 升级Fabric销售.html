@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power BI 到 Fabric (P2F) 销售作战卡</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; }
+        .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .gradient-text { background: linear-gradient(to right, #eab308, #0d9488); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .bg-pattern { background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px; }
+        
+        /* Timeline styling */
+        .timeline-line { position: absolute; top: 24px; left: 0; right: 0; height: 4px; background: #e2e8f0; z-index: 0; }
+        .timeline-progress { position: absolute; top: 24px; left: 0; height: 4px; background: #0d9488; z-index: 1; }
+        
+        /* Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:TimeCompleted msdt:dt="string">2026-03-05T07:17:13Z</mso:TimeCompleted>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Tim Qiang</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="text-slate-800 min-h-screen p-4 md:p-8 bg-pattern">
+
+    <div class="max-w-7xl mx-auto space-y-8">
+        
+        <!-- Header -->
+        <header class="bg-white rounded-3xl p-8 shadow-sm border border-slate-200 relative overflow-hidden flex flex-col md:flex-row items-center justify-between">
+            <div class="absolute -right-20 -top-20 w-80 h-80 bg-yellow-400 rounded-full mix-blend-multiply filter blur-3xl opacity-10 pointer-events-none"></div>
+            <div class="absolute right-20 bottom-0 w-64 h-64 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 pointer-events-none"></div>
+            
+            <div class="relative z-10 w-full md:w-2/3">
+                <div class="inline-flex items-center space-x-2 bg-yellow-50 text-yellow-800 px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-3 border border-yellow-200">
+                    <span>🔄 P2F Transition Strategy</span>
+                </div>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+                    <span class="gradient-text">Power BI Premium 至 Fabric</span> 升级作战卡
+                </h1>
+                <p class="text-slate-600 font-medium text-sm md:text-base leading-relaxed">
+                    Power BI Premium (P-SKU) 正在退市。利用此契机，引导客户在续约时无缝过渡到 Microsoft Fabric (F-SKU)，解锁更强大的统一数据平台能力与成本优势。
+                </p>
+            </div>
+            
+            <div class="relative z-10 w-full md:w-1/3 mt-6 md:mt-0 flex justify-end">
+                <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-xl border border-slate-700 max-w-sm">
+                    <div class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Current Status</div>
+                    <div class="text-lg font-bold flex items-center mb-2">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse mr-2"></span>
+                        紧急：非 EA 客户已达 EOL
+                    </div>
+                    <p class="text-xs text-slate-300">当前时间已过 2026 年 1 月，非 EA 协议客户的 P-SKU 已生命周期结束，需立即促成 F-SKU 转换。</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Timeline Section -->
+        <section class="bg-white rounded-3xl p-8 shadow-sm border border-slate-200 relative">
+            <h2 class="text-2xl font-bold text-slate-800 mb-8 flex items-center">
+                <span class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center mr-3 text-lg">⏳</span>
+                P-SKU 退市与过渡时间表
+            </h2>
+            
+            <div class="relative pt-2 pb-10 px-4 md:px-10">
+                <!-- Timeline Lines -->
+                <div class="timeline-line"></div>
+                <div class="timeline-progress" style="width: 66%;"></div> <!-- Progress up to March 2026 -->
+
+                <div class="grid grid-cols-4 gap-4 relative z-10">
+                    <!-- Step 1 -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 bg-teal-600 rounded-full border-4 border-white shadow-md flex items-center justify-center text-white font-bold mb-3 z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-bold text-slate-800 text-sm">停止新售</div>
+                            <div class="text-xs text-slate-500 font-medium mt-1">July 1, 2024</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2 -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 bg-teal-600 rounded-full border-4 border-white shadow-md flex items-center justify-center text-white font-bold mb-3 z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-bold text-slate-800 text-sm">停止续订</div>
+                            <div class="text-xs text-slate-500 font-medium mt-1">Feb 1, 2025</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 (Current Focus) -->
+                    <div class="flex flex-col items-center relative">
+                        <!-- "WE ARE HERE" Marker -->
+                        <div class="absolute -top-12 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg animate-bounce">
+                            📍 我们在此 (2026.03)
+                            <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-red-500 transform rotate-45"></div>
+                        </div>
+                        <div class="w-12 h-12 bg-red-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white font-bold mb-3 z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-bold text-red-600 text-sm">EOL (非 EA 协议)</div>
+                            <div class="text-xs text-red-500 font-medium mt-1">Jan 1, 2026</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="flex flex-col items-center opacity-70">
+                        <div class="w-12 h-12 bg-white rounded-full border-4 border-slate-300 shadow flex items-center justify-center text-slate-400 font-bold mb-3 z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-bold text-slate-600 text-sm">EOL (EA 协议)</div>
+                            <div class="text-xs text-slate-500 font-medium mt-1">Jan 1, 2028</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm p-3 rounded-lg flex items-start">
+                <span class="mr-2 text-lg">💡</span>
+                <p><strong>销售话术：</strong>“Power BI Premium 产品能力不会改变，也没有需要立刻中断业务的风险。但随着 P-SKU 到期，您需要在下一次续约时平滑升级到 Fabric SKU。现在正是规划并锁定 Fabric 优惠价格的最佳时机。”</p>
+            </div>
+        </section>
+
+        <!-- Fabric Benefits & SKU Comparison -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left: 4 Big Benefits -->
+            <div class="lg:col-span-1 space-y-4">
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                    <span class="text-2xl mr-2">🌟</span> Fabric SKU 核心优势
+                </h3>
+                
+                <div class="bg-gradient-to-r from-purple-600 to-fuchsia-600 rounded-xl p-4 text-white shadow-md hover-lift">
+                    <h4 class="font-bold flex items-center mb-1"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg> MACC 抵扣</h4>
+                    <p class="text-xs text-purple-100">Fabric 使用量可直接计入客户现有的 Azure 消耗承诺 (MACC) 中，帮助客户达标。</p>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-600 to-fuchsia-600 rounded-xl p-4 text-white shadow-md hover-lift">
+                    <h4 class="font-bold flex items-center mb-1"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> 真正的按需付费 (PAYG)</h4>
+                    <p class="text-xs text-purple-100">支持动态向上或向下扩展容量，甚至在不需要时**暂停 (Pause)** 计算以节省成本。</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-600 to-fuchsia-600 rounded-xl p-4 text-white shadow-md hover-lift">
+                    <h4 class="font-bold flex items-center mb-1"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg> 更低的起始门槛</h4>
+                    <p class="text-xs text-purple-100">提供更小的计算 SKU 规格，每月起始成本低至 ~$150 (F2 规格)，降低客户试错成本。</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-600 to-fuchsia-600 rounded-xl p-4 text-white shadow-md hover-lift">
+                    <h4 class="font-bold flex items-center mb-1"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg> Azure 专属安全特性</h4>
+                    <p class="text-xs text-purple-100">获取托管私有端点 (Managed Private Endpoints)、受信任工作区访问等企业级安全能力。</p>
+                </div>
+            </div>
+
+            <!-- Right: Comparison Table -->
+            <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800 mb-4">🆚 功能与许可对比矩阵</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-100 text-slate-700">
+                            <tr>
+                                <th class="p-3 border-b border-slate-200 font-bold rounded-tl-lg">核心能力 (Capabilities)</th>
+                                <th class="p-3 border-b border-slate-200 font-bold text-slate-500">P-SKUs (旧版)</th>
+                                <th class="p-3 border-b border-slate-200 font-bold text-teal-700 bg-teal-50 rounded-tr-lg">F-SKUs (Fabric 新版)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-800">购买选项 (Purchase options)</td>
+                                <td class="p-3 text-slate-500">仅限年度承诺模式</td>
+                                <td class="p-3 font-bold text-teal-700 bg-teal-50/50">按需付费 (PAYG) 或预留实例 (RI) 承诺</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-800">MACC 抵扣资质</td>
+                                <td class="p-3 text-slate-500 text-red-500">✖ 否</td>
+                                <td class="p-3 font-bold text-teal-700 bg-teal-50/50">✅ 是</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-800">定价策略</td>
+                                <td class="p-3 text-slate-500">全球统一一口价</td>
+                                <td class="p-3 font-bold text-teal-700 bg-teal-50/50">区域差异化定价 (更灵活)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-800">Power BI 报表服务器</td>
+                                <td class="p-3 text-slate-500">✅ 是</td>
+                                <td class="p-3 font-bold text-teal-700 bg-teal-50/50">✅ 是 (需 F64 或以上规格)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-800">Power BI 嵌入式 (Embedded)</td>
+                                <td class="p-3 text-slate-500">✅ 是 (需购买 EM-SKUs)</td>
+                                <td class="p-3 font-bold text-teal-700 bg-teal-50/50">✅ 是 (原生支持)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-semibold text-slate-800">
+                                    <span class="block mb-1">Azure 专属企业安全特性</span>
+                                    <span class="text-xs text-slate-500 font-normal leading-tight block">
+                                        包含：Trusted Workspace, Private Links, 数据防泄漏 (Data Exfiltration), CMK 客户秘钥, ARM API 部署
+                                    </span>
+                                </td>
+                                <td class="p-3 text-slate-500 align-top text-red-500">✖ 否</td>
+                                <td class="p-3 font-bold text-teal-700 bg-teal-50/50 align-top">✅ 是 <span class="text-xs font-normal text-teal-600 block mt-1">(部分高级安全特性仅限 F64 及以上)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VDS Win Formula (4 Scenarios) -->
+        <section>
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center mt-6">
+                <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center mr-3 text-lg">💼</span>
+                VDS Win Formula：四大销售场景作战指导
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Scenario 1 -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                    <div class="bg-yellow-50 border-b border-yellow-100 px-5 py-4">
+                        <div class="text-[10px] font-bold text-yellow-600 tracking-wider uppercase mb-1">Motion 1: 防守与平滑过渡</div>
+                        <h3 class="font-bold text-slate-800 text-lg flex items-center justify-between">
+                            P2F | PBI Premium 续订升级 Fabric
+                            <button onclick="copyScript('script-1')" class="copy-btn text-xs bg-white hover:bg-yellow-100 text-slate-600 px-3 py-1.5 rounded border border-slate-200 transition">复制话术</button>
+                        </h3>
+                    </div>
+                    <div class="p-5 flex-grow bg-slate-50 flex flex-col justify-between">
+                        <div>
+                            <p class="text-sm text-slate-600 mb-3"><strong class="text-slate-800">核心策略：</strong>明确告知 P-SKU 已退市。引导客户在下次续订时切换至 Fabric SKU，重点兜售 Fabric 的新功能与计费灵活性。</p>
+                            <p class="text-sm text-slate-600 mb-4"><strong class="text-slate-800">推进动作 (CTA)：</strong>利用 Fabric 介绍材料推销产品价值，推动客户注册 <strong>60天 Fabric 免费试用</strong> 感受无缝体验。</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm relative">
+                            <span class="absolute -top-3 left-4 bg-yellow-100 text-yellow-800 text-[10px] px-2 py-0.5 rounded font-bold">建议话术</span>
+                            <p id="script-1" class="text-sm text-slate-700 italic mt-1">“您好，由于微软的架构升级，您当前使用的 Power BI Premium (P-SKU) 已进入退市周期。但好消息是，在您下次续约时，我们可以将您无缝迁移至全新的 Microsoft Fabric (F-SKU)。升级后，您不仅继续享有原有的所有高级 BI 功能，还能额外获得真正的按需计费（可暂停省钱）、使用 MACC 额度抵扣，以及解锁更高级别的数据安全特性。”</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scenario 2 -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                    <div class="bg-teal-50 border-b border-teal-100 px-5 py-4">
+                        <div class="text-[10px] font-bold text-teal-600 tracking-wider uppercase mb-1">Motion 2: 向上销售 (Upsell)</div>
+                        <h3 class="font-bold text-slate-800 text-lg flex items-center justify-between">
+                            P2F | PBI Pro 升级 Fabric
+                            <button onclick="copyScript('script-2')" class="copy-btn text-xs bg-white hover:bg-teal-100 text-slate-600 px-3 py-1.5 rounded border border-slate-200 transition">复制话术</button>
+                        </h3>
+                    </div>
+                    <div class="p-5 flex-grow bg-slate-50 flex flex-col justify-between">
+                        <div>
+                            <p class="text-sm text-slate-600 mb-3"><strong class="text-slate-800">核心策略：</strong>针对有扩展分析和 AI 需求的 Pro 订阅老客户，兜售 F-SKU 的统一平台价值（数据工程、科学、实时分析集成）。</p>
+                            <p class="text-sm text-slate-600 mb-4"><strong class="text-slate-800">推进动作 (CTA)：</strong>推销 F-SKU；推动 60 天试用；利用 <strong>Azure Accelerate (Factory)</strong> 提供自动化迁移资金支持。</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm relative">
+                            <span class="absolute -top-3 left-4 bg-teal-100 text-teal-800 text-[10px] px-2 py-0.5 rounded font-bold">建议话术</span>
+                            <p id="script-2" class="text-sm text-slate-700 italic mt-1">“作为我们资深的 Power BI Pro 用户，您已经体验到了数据洞察的价值。现在，为了满足贵司日益增长的 AI 和大数据处理需求，我强烈建议您升级到 Microsoft Fabric。它在保留您喜爱的 BI 体验的同时，将数据工程、实时分析和 AI 预测全部整合在一个平台内，并且提供企业级的数据治理。起步门槛现在非常低，我们可以先为您开通 60 天的免费试用。”</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scenario 3 -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                    <div class="bg-blue-50 border-b border-blue-100 px-5 py-4">
+                        <div class="text-[10px] font-bold text-blue-600 tracking-wider uppercase mb-1">Motion 3: 转化与成单</div>
+                        <h3 class="font-bold text-slate-800 text-lg flex items-center justify-between">
+                            Fabric 试用版转化为付费版
+                            <button onclick="copyScript('script-3')" class="copy-btn text-xs bg-white hover:bg-blue-100 text-slate-600 px-3 py-1.5 rounded border border-slate-200 transition">复制话术</button>
+                        </h3>
+                    </div>
+                    <div class="p-5 flex-grow bg-slate-50 flex flex-col justify-between">
+                        <div>
+                            <p class="text-sm text-slate-600 mb-3"><strong class="text-slate-800">核心策略：</strong>强调转化后能确保持续性、解锁完整计算性能、高级安全合规功能，确保生产环境不中断。</p>
+                            <p class="text-sm text-slate-600 mb-4"><strong class="text-slate-800">推进动作 (CTA)：</strong>邀请参加 <strong>xIAD (In a day)</strong> 合作伙伴研讨会；利用 Azure Accelerate 确保客户承诺并加速交易。</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm relative">
+                            <span class="absolute -top-3 left-4 bg-blue-100 text-blue-800 text-[10px] px-2 py-0.5 rounded font-bold">建议话术</span>
+                            <p id="script-3" class="text-sm text-slate-700 italic mt-1">“您在 Fabric 试用期间构建的数据管道和报表非常出色！为了确保这些早期探索能够无缝转化为长久的业务价值，建议我们现在正式转为付费部署。转为付费版后，您将解锁完整的弹性算力、持续稳定的性能，以及最高级别的企业合规与防泄露安全特性。通过 Azure Accelerate 计划，我们甚至能提供部分部署资金支持来协助您正式上线。”</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scenario 4 -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                    <div class="bg-indigo-50 border-b border-indigo-100 px-5 py-4">
+                        <div class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase mb-1">Motion 4: 跨界打单 (Cross-sell)</div>
+                        <h3 class="font-bold text-slate-800 text-lg flex items-center justify-between">
+                            M365 客户引入 Fabric
+                            <button onclick="copyScript('script-4')" class="copy-btn text-xs bg-white hover:bg-indigo-100 text-slate-600 px-3 py-1.5 rounded border border-slate-200 transition">复制话术</button>
+                        </h3>
+                    </div>
+                    <div class="p-5 flex-grow bg-slate-50 flex flex-col justify-between">
+                        <div>
+                            <p class="text-sm text-slate-600 mb-3"><strong class="text-slate-800">核心策略：</strong>借助客户对 Office/Teams 的信任，强调 Fabric 与 M365 (OneDrive, SharePoint) 的原生连接性与简单体验。</p>
+                            <p class="text-sm text-slate-600 mb-4"><strong class="text-slate-800">推进动作 (CTA)：</strong>邀请参加 xIAD 研讨会；开通 60 天试用；申请 Cloud Accelerate Factory 实施资源。</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm relative">
+                            <span class="absolute -top-3 left-4 bg-indigo-100 text-indigo-800 text-[10px] px-2 py-0.5 rounded font-bold">建议话术</span>
+                            <p id="script-4" class="text-sm text-slate-700 italic mt-1">“作为 M365 的尊贵客户，您的团队已经彻底实现了协作的现代化。现在，Microsoft Fabric 可以把同样的简单与智能带到您的数据分析中。Fabric 能够与您每天都在用的 OneDrive、SharePoint 和 Teams 原生打通。无需复杂的架构设计，您的团队就能在熟悉的工具中将散落的数据汇总，并立刻利用 AI 挖掘出业务洞察。我们可以先安排一场快速的演示研讨会。”</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl transform transition-all duration-300 translate-y-24 opacity-0 flex items-center z-50">
+        <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        应对策略与话术已复制！
+    </div>
+
+    <!-- JS for Copy Functionality -->
+    <script>
+        function copyScript(elementId) {
+            const textToCopy = document.getElementById(elementId).innerText.replace(/“|”/g, '').trim();
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(() => showToast()).catch(() => fallbackCopyTextToClipboard(textToCopy));
+            } else {
+                fallbackCopyTextToClipboard(textToCopy);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text) {
+            var textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed"; 
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                if(document.execCommand('copy')) showToast();
+            } catch (err) {
+                console.error('Fallback copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3000);
+        }
+    </script>
+</body>
+</html>

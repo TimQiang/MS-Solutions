@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft Fabric 场景化销售卖点图谱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: #f1f5f9; }
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .bg-pattern {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .copy-btn:active { transform: scale(0.95); }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:TimeCompleted msdt:dt="string">2026-03-10T06:46:14Z</mso:TimeCompleted>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Tim Qiang</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="text-slate-800 min-h-screen p-4 md:p-8 bg-pattern">
+
+    <div class="max-w-7xl mx-auto space-y-8">
+        
+        <!-- Header -->
+        <header class="bg-white rounded-3xl p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 pointer-events-none"></div>
+            <div class="absolute right-32 bottom-0 w-64 h-64 bg-teal-400 rounded-full mix-blend-multiply filter blur-3xl opacity-10 pointer-events-none"></div>
+            
+            <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between">
+                <div>
+                    <div class="inline-flex items-center space-x-2 bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-3 border border-indigo-100">
+                        <span>🎯 Use Cases & Buy Points</span>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+                        Fabric 场景化销售卖点图谱
+                    </h1>
+                    <p class="text-slate-600 font-medium max-w-2xl leading-relaxed">
+                        不要空谈技术，要谈场景！根据客户当前的痛点，精准匹配 Fabric 的核心买点（Buy Points），用业务听得懂的语言赢单。
+                    </p>
+                </div>
+                <div class="mt-6 md:mt-0 text-right">
+                    <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg inline-block">
+                        <span class="block text-xs text-slate-400 uppercase tracking-wider mb-1">销售金科玉律</span>
+                        <span class="font-bold text-lg">“卖的是药，不是成分。”</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Scenario Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Scenario 1: Spaghetti Architecture -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                <div class="bg-blue-600 px-6 py-4 flex items-center">
+                    <span class="text-3xl mr-4">🍝</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-white leading-tight">场景一：“意大利面”式架构灾难</h2>
+                        <p class="text-blue-100 text-sm">多工具拼凑，数据孤岛，集成成本极高</p>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">客户痛点</h4>
+                        <p class="text-sm text-slate-700">用 ADF 抽数据，放进 Data Lake，用 Databricks 清洗，再倒进 Snowflake，最后接 Power BI。系统间经常断连，算力重复计费，出了 Bug 不知道是哪个工具的锅。</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Fabric 核心买点 (Buy Points)
+                        </h4>
+                        <ul class="text-sm text-slate-700 space-y-2 font-medium">
+                            <li class="flex items-start"><span class="text-blue-500 mr-2 mt-0.5">●</span> <strong>OneLake 一体化：</strong> 一个平台涵盖从入湖、工程、数仓到 BI 的全生命周期，无需拼凑。</li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2 mt-0.5">●</span> <strong>统一容量计费：</strong> 砍掉所有第三方工具的 License，只为一个 Fabric 容量池买单。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-blue-50 px-6 py-4 border-t border-blue-100 flex justify-between items-center">
+                    <div class="flex-grow pr-4">
+                        <span class="text-[10px] font-bold text-blue-500 uppercase tracking-wider block mb-1">电梯演讲 (Elevator Pitch)</span>
+                        <p id="pitch-1" class="text-sm text-blue-900 font-medium italic">“Fabric 能把您现在用的五六个数据工具替换成一个 SaaS 平台。不仅能让架构图变简单，还能立刻帮您省下几大笔第三方软件授权费和隐形的数据搬运费。”</p>
+                    </div>
+                    <button onclick="copyScript('pitch-1')" class="copy-btn shrink-0 bg-white border border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white transition px-3 py-2 rounded-lg text-xs font-bold shadow-sm">
+                        复制话术
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scenario 2: BI Performance -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                <div class="bg-yellow-500 px-6 py-4 flex items-center">
+                    <span class="text-3xl mr-4">🐌</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-white leading-tight">场景二：高管抱怨报表太卡</h2>
+                        <p class="text-yellow-100 text-sm">大数据量下的 Power BI 性能瓶颈</p>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">客户痛点</h4>
+                        <p class="text-sm text-slate-700">数据量太大，Power BI 导入 (Import) 模式内存爆了放不下；改用 DirectQuery 直连数据库，老板点个筛选器要等 10 秒钟转圈，严重影响体验。</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-yellow-600 uppercase tracking-wider mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Fabric 核心买点 (Buy Points)
+                        </h4>
+                        <ul class="text-sm text-slate-700 space-y-2 font-medium">
+                            <li class="flex items-start"><span class="text-yellow-600 mr-2 mt-0.5">●</span> <strong>Direct Lake 技术：</strong> 世界上唯一直读底层 Parquet 文件还能保持 Import 般毫秒级速度的技术。</li>
+                            <li class="flex items-start"><span class="text-yellow-600 mr-2 mt-0.5">●</span> <strong>无需刷新：</strong> 底层数据一旦落湖，前端报表立刻更新，彻底消灭每天定时的“刷新时间”。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-yellow-50 px-6 py-4 border-t border-yellow-100 flex justify-between items-center">
+                    <div class="flex-grow pr-4">
+                        <span class="text-[10px] font-bold text-yellow-600 uppercase tracking-wider block mb-1">电梯演讲 (Elevator Pitch)</span>
+                        <p id="pitch-2" class="text-sm text-yellow-900 font-medium italic">“如果您高管的报表总是要转圈等待，Fabric 的 Direct Lake 模式是唯一的解药。它能让几亿条数据的报表做到秒开，而且再也不需要设置凌晨 2 点的数据刷新任务了。”</p>
+                    </div>
+                    <button onclick="copyScript('pitch-2')" class="copy-btn shrink-0 bg-white border border-yellow-300 text-yellow-700 hover:bg-yellow-500 hover:text-white transition px-3 py-2 rounded-lg text-xs font-bold shadow-sm">
+                        复制话术
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scenario 3: Real-Time / IoT -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                <div class="bg-teal-600 px-6 py-4 flex items-center">
+                    <span class="text-3xl mr-4">🏭</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-white leading-tight">场景三：实时业务监控与 IoT</h2>
+                        <p class="text-teal-100 text-sm">海量流数据来不及处理，只看得到“昨天”的数据</p>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">客户痛点</h4>
+                        <p class="text-sm text-slate-700">工厂流水线的 IoT 传感器、电商大促的点击流每秒产生十万条数据。传统的 SQL 数据库根本写不进去，必须花重金请架构师搭建 Kafka + Flink 实时流平台，维护极难。</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-teal-600 uppercase tracking-wider mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Fabric 核心买点 (Buy Points)
+                        </h4>
+                        <ul class="text-sm text-slate-700 space-y-2 font-medium">
+                            <li class="flex items-start"><span class="text-teal-500 mr-2 mt-0.5">●</span> <strong>Real-Time Intelligence (KQL)：</strong> 内置企业级实时引擎，零代码接入事件流，毫秒级查询几十亿条日志。</li>
+                            <li class="flex items-start"><span class="text-teal-500 mr-2 mt-0.5">●</span> <strong>Data Activator 触发器：</strong> 一旦实时数据触发阈值（如设备过热），平台自动发邮件或调回写接口，实现业务闭环。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-teal-50 px-6 py-4 border-t border-teal-100 flex justify-between items-center">
+                    <div class="flex-grow pr-4">
+                        <span class="text-[10px] font-bold text-teal-600 uppercase tracking-wider block mb-1">电梯演讲 (Elevator Pitch)</span>
+                        <p id="pitch-3" class="text-sm text-teal-900 font-medium italic">“在竞争激烈的今天，看‘昨天’的数据已经不够了。Fabric 里面自带了一个世界级的实时引擎，您不需要懂复杂的流式代码，就能在 Power BI 里看到上一秒刚刚发生的生产异常，并自动报警。”</p>
+                    </div>
+                    <button onclick="copyScript('pitch-3')" class="copy-btn shrink-0 bg-white border border-teal-200 text-teal-700 hover:bg-teal-600 hover:text-white transition px-3 py-2 rounded-lg text-xs font-bold shadow-sm">
+                        复制话术
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scenario 4: Multi-Cloud Egress -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                <div class="bg-indigo-900 px-6 py-4 flex items-center">
+                    <span class="text-3xl mr-4">☁️</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-white leading-tight">场景四：多云环境下的天价下行费</h2>
+                        <p class="text-indigo-200 text-sm">数据分散在 AWS 和 GCP，跨云移动成本高昂</p>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">客户痛点</h4>
+                        <p class="text-sm text-slate-700">公司是多云战略。一半数据在 AWS S3，一半在 Azure。为了做全局分析，每个月要把 AWS 的数据复制过来，AWS 收取的出网费 (Egress fee) 贵得令人发指。</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Fabric 核心买点 (Buy Points)
+                        </h4>
+                        <ul class="text-sm text-slate-700 space-y-2 font-medium">
+                            <li class="flex items-start"><span class="text-indigo-600 mr-2 mt-0.5">●</span> <strong>OneLake Shortcuts (快捷方式)：</strong> 无需复制和移动数据！在 OneLake 中建一个快捷方式，直接挂载 AWS S3 / Google Cloud Storage 里的 Parquet 文件。</li>
+                            <li class="flex items-start"><span class="text-indigo-600 mr-2 mt-0.5">●</span> <strong>原地分析：</strong> Fabric 的算力会直接跨云读取这些数据，彻底免除海量数据的搬运成本和时间延迟。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-indigo-50 px-6 py-4 border-t border-indigo-100 flex justify-between items-center">
+                    <div class="flex-grow pr-4">
+                        <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block mb-1">电梯演讲 (Elevator Pitch)</span>
+                        <p id="pitch-4" class="text-sm text-indigo-900 font-medium italic">“把数据搬来搬去既费钱又费力。Fabric 有个独门绝技叫 Shortcuts，它能像 Windows 桌面快捷方式一样，直接让您的报表分析存放在 AWS 里的数据。我们帮您把天价的跨云出网费彻底省下来。”</p>
+                    </div>
+                    <button onclick="copyScript('pitch-4')" class="copy-btn shrink-0 bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-900 hover:text-white transition px-3 py-2 rounded-lg text-xs font-bold shadow-sm">
+                        复制话术
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scenario 5: Enterprise AI Foundation -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover-lift group lg:col-span-2">
+                <div class="bg-gradient-to-r from-purple-700 to-fuchsia-700 px-6 py-4 flex items-center">
+                    <span class="text-3xl mr-4">🧠</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-white leading-tight">场景五：企业急于落地 AI 战略 (GenAI/RAG)</h2>
+                        <p class="text-purple-100 text-sm">买了 OpenAI 接口，却发现没有高质量的安全数据来喂养模型</p>
+                    </div>
+                </div>
+                <div class="p-6 flex flex-col md:flex-row gap-6">
+                    <div class="w-full md:w-1/2 flex flex-col gap-4">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">客户痛点</h4>
+                            <p class="text-sm text-slate-700">老板下了死命令要做企业的 ChatGPT。但数据团队很慌：数据太乱，大模型满嘴胡话 (幻觉)；而且不敢把包含客户隐私的销售数据直接扔给模型，怕泄露合规风险。</p>
+                        </div>
+                        <div class="bg-purple-50 px-5 py-4 border border-purple-100 rounded-xl relative">
+                            <span class="text-[10px] font-bold text-purple-600 uppercase tracking-wider block mb-1">电梯演讲 (Elevator Pitch)</span>
+                            <p id="pitch-5" class="text-sm text-purple-900 font-medium italic">“没有高质量的数据，再聪明的大模型也是人工智障。Fabric 能为您提供一个经过严格安全治理的‘数据厨房’。在这里把干净的数据准备好，然后通过我们预置的安全通道无缝喂给 Azure AI，帮您安全、快速地把 AI 落地到真实业务里。”</p>
+                            <button onclick="copyScript('pitch-5')" class="copy-btn mt-3 bg-white border border-purple-200 text-purple-700 hover:bg-purple-700 hover:text-white transition px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm">
+                                复制话术
+                            </button>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h4 class="text-xs font-bold text-purple-600 uppercase tracking-wider mb-3 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Fabric 核心买点 (Buy Points)
+                        </h4>
+                        <ul class="text-sm text-slate-700 space-y-4 font-medium">
+                            <li class="flex items-start">
+                                <span class="text-purple-500 mr-3 text-lg">🛡️</span> 
+                                <div>
+                                    <strong class="text-slate-900 block">内置 Purview 数据治理：</strong>
+                                    <span class="text-slate-500 font-normal">打通敏感度标签（Sensitivity Labels）。绝不允许包含 PII 的高密级数据流向不受控的大模型端点。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-purple-500 mr-3 text-lg">🤖</span> 
+                                <div>
+                                    <strong class="text-slate-900 block">原生 AI 整合 (Azure OpenAI)：</strong>
+                                    <span class="text-slate-500 font-normal">在 Fabric 的 Notebook 里，工程师只需要一行代码就能调用大模型接口，轻松构建向量数据库和 RAG 架构。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-purple-500 mr-3 text-lg">✨</span> 
+                                <div>
+                                    <strong class="text-slate-900 block">Copilot in Fabric：</strong>
+                                    <span class="text-slate-500 font-normal">不仅赋能业务，也赋能 IT。自动写 SQL、修 Bug、生成报表，极大缓解数据团队的人力瓶颈。</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scenario 6: Cost/FinOps -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                <div class="bg-rose-600 px-6 py-4 flex items-center">
+                    <span class="text-3xl mr-4">💸</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-white leading-tight">场景六：成本失控与多头计费</h2>
+                        <p class="text-rose-100 text-sm">各产品账单像开盲盒，财务算不清到底花了多少钱</p>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">客户痛点</h4>
+                        <p class="text-sm text-slate-700">财务部极其头疼：Snowflake 按查询扫表计费，Databricks 按 DBU 计费，Power BI 按人头包月。不仅贵，而且根本没法精细化分摊到各个业务部门的 ROI 上，云预算经常超标。</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Fabric 核心买点 (Buy Points)
+                        </h4>
+                        <ul class="text-sm text-slate-700 space-y-2 font-medium">
+                            <li class="flex items-start"><span class="text-rose-500 mr-2 mt-0.5">●</span> <strong>统一容量池 (Capacity)：</strong> 所有组件共享同一个算力池 (CU)，像买手机共享流量包一样，预算绝对透明可控。</li>
+                            <li class="flex items-start"><span class="text-rose-500 mr-2 mt-0.5">●</span> <strong>随停随用 (Pause & Resume)：</strong> 周末没人看报表？或者夜间跑完批处理后？直接将 F-SKU 暂停，立刻停止计费，这是很多传统 SaaS 做不到的。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-rose-50 px-6 py-4 border-t border-rose-100 flex justify-between items-center">
+                    <div class="flex-grow pr-4">
+                        <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider block mb-1">电梯演讲 (Elevator Pitch)</span>
+                        <p id="pitch-6" class="text-sm text-rose-900 font-medium italic">“过去您要为五六个数据工具分别交‘过路费’，账单永远算不清。现在换成 Fabric，全公司共用一个统一的计算容量池，预算透明可控。更绝的是它支持一键暂停，周末下班点一下，立马帮您省下两天的云费用！”</p>
+                    </div>
+                    <button onclick="copyScript('pitch-6')" class="copy-btn shrink-0 bg-white border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white transition px-3 py-2 rounded-lg text-xs font-bold shadow-sm">
+                        复制话术
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scenario 7: Data Governance & Security -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover-lift group">
+                <div class="bg-emerald-700 px-6 py-4 flex items-center">
+                    <span class="text-3xl mr-4">🔐</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-white leading-tight">场景七：数据合规与安全噩梦</h2>
+                        <p class="text-emerald-100 text-sm">全链条血缘缺失，敏感数据满天飞</p>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">客户痛点</h4>
+                        <p class="text-sm text-slate-700">CISO（首席信息安全官）天天睡不着觉：包含客户 PII 的敏感数据被业务部门各种导成 Excel 满天飞。一旦数据出了错，找不出源头（无血缘），也控不住到底谁在看底层的明细账。</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Fabric 核心买点 (Buy Points)
+                        </h4>
+                        <ul class="text-sm text-slate-700 space-y-2 font-medium">
+                            <li class="flex items-start"><span class="text-emerald-600 mr-2 mt-0.5">●</span> <strong>原生集成 Microsoft Purview：</strong> 只要在湖层打上“高度机密”标签，这个标签会像水流一样，自动顺着数据管线继承到下游所有的 Power BI 报表中，甚至包括导出的 Excel。</li>
+                            <li class="flex items-start"><span class="text-emerald-600 mr-2 mt-0.5">●</span> <strong>端到端血缘 (Data Lineage)：</strong> 鼠标一点，即刻可视化查看该报表数据经历了哪些 Pipeline 和清洗，溯源和影响分析极其简单。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-emerald-50 px-6 py-4 border-t border-emerald-100 flex justify-between items-center">
+                    <div class="flex-grow pr-4">
+                        <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block mb-1">电梯演讲 (Elevator Pitch)</span>
+                        <p id="pitch-7" class="text-sm text-emerald-900 font-medium italic">“不用再花大价钱买第三方的治理工具了。Fabric 出生自带微软顶级的 Purview 安全合规基因。只要在数据源头贴上保密标签，它就会自动继承到每一张报表上，哪怕员工私自导出成 Excel 也是加密锁定的，让您的 CISO 彻底高枕无忧。”</p>
+                    </div>
+                    <button onclick="copyScript('pitch-7')" class="copy-btn shrink-0 bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-700 hover:text-white transition px-3 py-2 rounded-lg text-xs font-bold shadow-sm">
+                        复制话术
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scenario 8: IT Bottleneck -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover-lift group lg:col-span-2">
+                <div class="bg-gradient-to-r from-amber-600 to-orange-500 px-6 py-4 flex items-center">
+                    <span class="text-3xl mr-4">⌛</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-white leading-tight">场景八：业务排队等 IT，需求积压严重</h2>
+                        <p class="text-amber-100 text-sm">过度依赖底层写代码，导致“平民分析师”被卡脖子</p>
+                    </div>
+                </div>
+                <div class="p-6 flex flex-col md:flex-row gap-6">
+                    <div class="w-full md:w-1/2 flex flex-col gap-4">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">客户痛点</h4>
+                            <p class="text-sm text-slate-700">业务部门急需上线一个新考核指标的大屏，但 IT 数据团队抱怨排期已满，最快要等两个月写 ETL。业务等不及，只好自己去各系统导出几十个 Excel 手工 Vlookup 拼凑，数据不仅滞后且极易出错。</p>
+                        </div>
+                        <div class="bg-amber-50 px-5 py-4 border border-amber-100 rounded-xl relative">
+                            <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider block mb-1">电梯演讲 (Elevator Pitch)</span>
+                            <p id="pitch-8" class="text-sm text-amber-900 font-medium italic">“Fabric 是一款真正做到‘IT 管控与业务自助’完美平衡的平台。它能让没写过一天代码的业务员，用熟悉的拖拽方式自己把脏数据洗干净存到云端，不仅彻底消灭了需求排队现象，而且产生的数据全都在 IT 的安全监控之下，告别野蛮生长的暗黑数据。”</p>
+                            <button onclick="copyScript('pitch-8')" class="copy-btn mt-3 bg-white border border-amber-200 text-amber-700 hover:bg-amber-600 hover:text-white transition px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm">
+                                复制话术
+                            </button>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h4 class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-3 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Fabric 核心买点 (Buy Points)
+                        </h4>
+                        <ul class="text-sm text-slate-700 space-y-4 font-medium">
+                            <li class="flex items-start">
+                                <span class="text-amber-500 mr-3 text-lg">🖱️</span> 
+                                <div>
+                                    <strong class="text-slate-900 block">Dataflows Gen2 (低代码摄取)：</strong>
+                                    <span class="text-slate-500 font-normal">基于业务人员极度熟悉的 Power Query 界面，无需写 Python 代码，只要用鼠标拖拽即可完成复杂的跨系统数据连接、清洗，并直接写入 Lakehouse。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-amber-500 mr-3 text-lg">🤝</span> 
+                                <div>
+                                    <strong class="text-slate-900 block">打破职能壁垒 (Persona Integration)：</strong>
+                                    <span class="text-slate-500 font-normal">它是目前市面上唯一让“写代码的数仓工程师”和“用鼠标的业务分析师”在同一个 Workspace 下紧密协作的平台。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-amber-500 mr-3 text-lg">🏛️</span> 
+                                <div>
+                                    <strong class="text-slate-900 block">Hub-and-Spoke (中心辐射型架构)：</strong>
+                                    <span class="text-slate-500 font-normal">IT 部门专注构建高质量的核心“金牌数据 (Hub)”，然后下放权限让业务部门自主连接去探索、加工他们自己的“网辐数据 (Spoke)”。</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl transform transition-all duration-300 translate-y-24 opacity-0 flex items-center z-50">
+        <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        销售金句已复制！可以直接粘贴发送给客户。
+    </div>
+
+    <!-- JS for Copy Functionality -->
+    <script>
+        function copyScript(elementId) {
+            const textToCopy = document.getElementById(elementId).innerText.replace(/“|”/g, '').trim();
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(() => showToast()).catch(() => fallbackCopyTextToClipboard(textToCopy));
+            } else {
+                fallbackCopyTextToClipboard(textToCopy);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text) {
+            var textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed"; 
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                if(document.execCommand('copy')) showToast();
+            } catch (err) {
+                console.error('Fallback copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3000);
+        }
+    </script>
+</body>
+</html>

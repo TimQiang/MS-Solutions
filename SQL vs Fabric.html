@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品架构演进：传统 SQL vs Microsoft Fabric</title>
+    <style>
+        :root {
+            --fabric-teal: #0F6C64;
+            --fabric-light: #E0F5F2;
+            --azure-blue: #0078D4;
+            --sql-gray: #E2E8F0;
+            --sql-dark: #64748B;
+            --alert-red: #FEF2F2;
+            --alert-red-border: #FCA5A5;
+            --alert-red-text: #DC2626;
+            --text-main: #1E293B;
+            --bg-page: #F8FAFC;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            color: #0F172A;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--sql-dark);
+            font-size: 1.1em;
+        }
+
+        /* 架构图主容器 */
+        .architecture-container {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+        }
+
+        /* 左右两侧架构大框 */
+        .arch-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+
+        .arch-title {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: 700;
+            padding-bottom: 15px;
+            border-bottom: 3px solid;
+            margin-bottom: 10px;
+        }
+
+        .traditional .arch-title { color: var(--sql-dark); border-color: var(--sql-gray); }
+        .fabric .arch-title { color: var(--fabric-teal); border-color: var(--fabric-teal); }
+
+        /* 架构区块 (Block) 基础样式 */
+        .block {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .block:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+        }
+
+        .block-title {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .block-desc {
+            font-size: 0.85em;
+            color: var(--sql-dark);
+            line-height: 1.4;
+        }
+
+        /* --- 左侧：传统 SQL 架构样式 --- */
+        .traditional .block {
+            border-color: var(--sql-gray);
+        }
+
+        /* 强调缺点的区块 */
+        .traditional .pain-point {
+            background: var(--alert-red);
+            border-color: var(--alert-red-border);
+        }
+        .traditional .pain-point .block-desc { color: var(--alert-red-text); font-weight: 500;}
+
+        /* ETL 连线 */
+        .etl-pipe {
+            height: 40px;
+            width: 4px;
+            background: repeating-linear-gradient(0deg, #CBD5E1, #CBD5E1 5px, transparent 5px, transparent 10px);
+            margin: -10px auto;
+            position: relative;
+            z-index: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .etl-label {
+            background: white;
+            padding: 4px 10px;
+            font-size: 0.75em;
+            color: var(--alert-red-text);
+            border: 1px solid var(--alert-red-border);
+            border-radius: 20px;
+            white-space: nowrap;
+            z-index: 1;
+            font-weight: 600;
+        }
+
+        /* 硬件基础底座 */
+        .hardware-base {
+            background: #E2E8F0 !important;
+            border-radius: 4px 4px 12px 12px !important;
+            border-top: 4px solid #94A3B8 !important;
+        }
+
+        /* --- 右侧：Fabric 架构样式 --- */
+        .fabric-saas-container {
+            border: 2px dashed var(--fabric-teal);
+            background: rgba(15, 108, 100, 0.02);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+        }
+
+        .fabric .block {
+            border-color: rgba(15, 108, 100, 0.2);
+        }
+        .fabric .block:hover {
+            border-color: var(--fabric-teal);
+            background: var(--fabric-light);
+        }
+
+        .fabric-top-layer {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* OneLake 底座 */
+        .onelake-base {
+            background: linear-gradient(135deg, var(--fabric-teal), #1E998D) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 8px 8px 24px 24px !important;
+            margin-top: auto;
+        }
+        .onelake-base .block-desc { color: rgba(255,255,255,0.8); }
+
+        /* 容量计费底座 */
+        .capacity-base {
+            background: #EFF6FF !important;
+            border-radius: 4px 4px 12px 12px !important;
+            border-top: 4px solid var(--azure-blue) !important;
+        }
+
+        /* 中间 VS 箭头 */
+        .evolution-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #94A3B8;
+            font-weight: bold;
+            font-size: 1.2em;
+            padding-top: 50px;
+        }
+        .evolution-arrow svg {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+            stroke: #94A3B8;
+        }
+
+        /* 小标签样式 */
+        .tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+        .tag-bad { background: #FEE2E2; color: #DC2626; }
+        .tag-good { background: #DCFCE7; color: #166534; }
+
+        @media (max-width: 850px) {
+            .architecture-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .evolution-arrow {
+                padding-top: 0;
+                transform: rotate(90deg);
+                margin: 20px 0;
+            }
+            .arch-side { width: 100%; max-width: 500px; }
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:TimeCompleted msdt:dt="string">2026-02-28T03:46:04Z</mso:TimeCompleted>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+
+    <div class="header">
+        <h1>架构演进：传统 SQL vs Fabric</h1>
+        <p>从“离散堆叠、数据搬运”向“一体化 SaaS、One Copy”的架构跃迁</p>
+    </div>
+
+    <div class="architecture-container">
+        
+        <!-- 左侧：传统 SQL 架构 -->
+        <div class="arch-side traditional">
+            <div class="arch-title">传统 SQL 架构 (组装式)</div>
+
+            <!-- AI 层 -->
+            <div class="block pain-point" style="border-style: dashed;">
+                <div class="block-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+                    外部 AI 工具
+                </div>
+                <div class="block-desc">AI 能力：需单独采购和集成外部大模型 API，数据出境存在安全风险。</div>
+            </div>
+
+            <!-- 分析层 -->
+            <div class="block">
+                <div class="block-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    分离的分析组件
+                </div>
+                <div class="block-desc">实时分析：无法直接在库内完成，需额外部署流处理引擎和 BI 服务器。</div>
+            </div>
+
+            <div class="etl-pipe">
+                <div class="etl-label">需 ETL 搬运 / 数据复制</div>
+            </div>
+
+            <!-- 数据层 -->
+            <div class="block pain-point">
+                <div class="block-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                    传统关系型数据库
+                </div>
+                <div class="block-desc">数据共享：形成数据孤岛，分析时通常需要将业务数据抽取到数仓。</div>
+            </div>
+
+            <!-- 基础设施层 -->
+            <div class="block hardware-base">
+                <div class="block-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                    受限的底层基建 <span class="tag tag-bad">高成本</span>
+                </div>
+                <div class="block-desc">
+                    <b>扩展性：</b>强依赖物理/虚拟机硬件，垂直扩容慢且有上限。<br>
+                    <b>成本：</b>硬件费 + DB许可费 + 外部组件费 = 昂贵的多平台开销。
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间演进箭头 -->
+        <div class="evolution-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            SaaS 化重构
+        </div>
+
+        <!-- 右侧：Fabric 架构 -->
+        <div class="arch-side fabric">
+            <div class="arch-title">Microsoft Fabric (统一 SaaS)</div>
+            
+            <div class="fabric-saas-container">
+                <!-- SaaS 顶层 -->
+                <div class="fabric-top-layer">
+                    <div class="block">
+                        <div class="block-title" style="color: var(--azure-blue);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+                            内置 Copilot
+                        </div>
+                        <div class="block-desc">AI 能力：原生的 AI 助手，直接在安全边界内对自有数据进行问答与代码生成。</div>
+                    </div>
+                    <div class="block">
+                        <div class="block-title" style="color: var(--fabric-teal);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                            内置实时分析
+                        </div>
+                        <div class="block-desc">实时分析：KQL 引擎与 Power BI 深度集成，海量流数据秒级响应展示。</div>
+                    </div>
+                </div>
+
+                <!-- 云原生计算层 -->
+                <div class="block">
+                    <div class="block-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                        Serverless 弹性计算 (云原生)
+                    </div>
+                    <div class="block-desc">扩展性：彻底摆脱硬件束缚。按需分配计算资源，几秒内自动弹性扩展 (Scale-out)。</div>
+                </div>
+
+                <!-- 存储底座 -->
+                <div class="block onelake-base">
+                    <div class="block-title" style="color: white;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                        OneLake 统一存储 (One Copy)
+                    </div>
+                    <div class="block-desc">数据共享：所有分析引擎共享底层同一份 Delta 数据，<b>彻底消除 ETL 搬运</b>。</div>
+                </div>
+            </div>
+
+            <!-- 统一计费底座 -->
+            <div class="block capacity-base">
+                <div class="block-title" style="color: var(--azure-blue);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                    统一容量计费模型 <span class="tag tag-good">降本增效</span>
+                </div>
+                <div class="block-desc">
+                    <b>成本：</b>购买统一的 Fabric Capacity（容量），所有引擎共享算力，无需分别采购各组件许可，按需付费。
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深度解析：Magic 4 与 Claude Sonnet 4.5</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-alt: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            --magic-primary: #8b5cf6;
+            --magic-light: #ede9fe;
+            --magic-shadow: rgba(139, 92, 246, 0.15);
+            
+            --claude-primary: #f97316;
+            --claude-light: #ffedd5;
+            --claude-shadow: rgba(249, 115, 22, 0.15);
+            
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 动画基础类 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 极简页头 */
+        .page-header {
+            text-align: center;
+            padding: 80px 20px 40px;
+            background-color: var(--bg-alt);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-header h1 {
+            font-size: 2.8rem;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .badge-magic { background: var(--magic-light); color: var(--magic-primary); }
+        .badge-claude { background: var(--claude-light); color: var(--claude-primary); }
+
+        /* 通用区块布局 */
+        .section {
+            padding: 80px 20px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .content-block h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-main);
+        }
+
+        .content-desc {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        /* 产品功能卡片美化 */
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transform: translateX(-30px);
+            opacity: 0;
+            transition: all 0.5s ease, box-shadow 0.3s ease, transform 0.3s ease;
+            display: flex;
+            gap: 15px;
+        }
+
+        .feature-list li:hover {
+            transform: translateY(-5px) !important; /* 悬停浮动 */
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .reveal.active .feature-list li {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .reveal.active .feature-list li:nth-child(1) { transition-delay: 0.1s; }
+        .reveal.active .feature-list li:nth-child(2) { transition-delay: 0.2s; }
+        .reveal.active .feature-list li:nth-child(3) { transition-delay: 0.3s; }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .magic-icon-box { background: var(--magic-light); color: var(--magic-primary); }
+        .claude-icon-box { background: var(--claude-light); color: var(--claude-primary); }
+
+        .feature-text strong {
+            display: block;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .feature-text span {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            display: block;
+        }
+
+        /* Magic 4 区块与动画 */
+        .magic-section { background-color: var(--bg-main); }
+        
+        .magic-visual {
+            position: relative;
+            height: 450px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px var(--magic-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Magic SVG 动画重构 (适配浅色) */
+        .graph-node {
+            fill: var(--card-bg);
+            stroke: var(--magic-primary);
+            stroke-width: 2.5;
+        }
+
+        .graph-node-center {
+            fill: var(--magic-primary);
+        }
+
+        .graph-line {
+            fill: none;
+            stroke: var(--magic-primary);
+            stroke-width: 2;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            opacity: 0.3;
+        }
+
+        .reveal.active .graph-line {
+            animation: drawLine 2s ease forwards;
+        }
+
+        @keyframes drawLine { to { stroke-dashoffset: 0; } }
+
+        .data-packet {
+            fill: var(--magic-primary);
+            opacity: 0;
+        }
+
+        .reveal.active .data-packet {
+            animation: movePacket 2.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes movePacket {
+            0% { offset-distance: 0%; opacity: 0; transform: scale(0.5); }
+            20% { opacity: 1; transform: scale(1); }
+            80% { opacity: 1; transform: scale(1); }
+            100% { offset-distance: 100%; opacity: 0; transform: scale(0.5); }
+        }
+
+        /* Claude Sonnet 4.5 区块与动画 */
+        .claude-section { background-color: var(--bg-alt); }
+
+        .claude-visual {
+            position: relative;
+            height: 450px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
+            background: var(--bg-main);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px var(--claude-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        /* 文档层叠扫描动画 (适配浅色) */
+        .doc-stack {
+            position: relative;
+            width: 220px;
+            height: 280px;
+            transform-style: preserve-3d;
+            transform: rotateX(25deg) rotateY(-25deg);
+        }
+
+        .doc-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: -10px 10px 20px rgba(0,0,0,0.05);
+            transition: all 1s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        .doc-line {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            width: 100%;
+        }
+        .doc-line.short { width: 60%; }
+        .doc-line.title { height: 12px; width: 80%; background: #cbd5e1; margin-bottom: 10px;}
+
+        .doc-layer:nth-child(1) { transform: translateZ(0px); border-color: var(--claude-primary); }
+        .doc-layer:nth-child(2) { transform: translateZ(-30px) translateY(-15px); opacity: 0.9; }
+        .doc-layer:nth-child(3) { transform: translateZ(-60px) translateY(-30px); opacity: 0.7; }
+        .doc-layer:nth-child(4) { transform: translateZ(-90px) translateY(-45px); opacity: 0.5; }
+
+        .reveal.active .doc-layer {
+            animation: floatDoc 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes floatDoc {
+            0% { margin-top: 0; }
+            100% { margin-top: -20px; }
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: -15%;
+            width: 130%;
+            height: 3px;
+            background: var(--claude-primary);
+            box-shadow: 0 0 15px var(--claude-primary), 0 15px 15px rgba(249, 115, 22, 0.1);
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .reveal.active .scanner-line {
+            opacity: 1;
+            animation: scan 3s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes scan {
+            0% { top: -5%; opacity: 0;}
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: 105%; opacity: 0;}
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; gap: 40px; }
+            .claude-visual, .magic-visual { order: -1; height: 350px; }
+            .page-header h1 { font-size: 2.2rem; }
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:TimeCompleted msdt:dt="string">2026-03-02T05:57:23Z</mso:TimeCompleted>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Tim Qiang</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+
+    <!-- 极简页头 -->
+    <header class="page-header reveal active">
+        <h1>双面魔法：效率与深度的极致融合</h1>
+        <p>探索 M365 Copilot 全新架构，深度解析 <strong>Magic 4</strong> 与 <strong>Claude Sonnet 4.5</strong> 的核心优势与运作机制。</p>
+    </header>
+
+    <!-- Magic 4 解析区 -->
+    <section class="section magic-section">
+        <div class="container">
+            <div class="content-block reveal">
+                <span class="badge badge-magic">M365 专属</span>
+                <h2>Magic 4：极致效率引擎</h2>
+                <p class="content-desc">微软针对自身生态打磨的操作专家，拥有极快的反应速度和对 Office UI 组件的深层控制权。</p>
+                <ul class="feature-list">
+                    <li>
+                        <div class="icon-box magic-icon-box"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="feature-text">
+                            <strong>毫秒级 UI 自动化控制</strong>
+                            <span>直接将自然语言转化为软件内的鼠标点击与参数调整操作，所见即所得。</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icon-box magic-icon-box"><i class="fa-solid fa-network-wired"></i></div>
+                        <div class="feature-text">
+                            <strong>Microsoft Graph 高速直连</strong>
+                            <span>专为企业内部网状数据设计的查询机制，瞬间提取海量邮件与历史文档。</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icon-box magic-icon-box"><i class="fa-solid fa-gauge-high"></i></div>
+                        <div class="feature-text">
+                            <strong>零延迟的高频指令优化</strong>
+                            <span>在“修改字号、排版对齐、公式计算”等高频轻量任务上，响应速度远超同级模型。</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Magic 4 SVG 动态演示 -->
+            <div class="magic-visual reveal">
+                <svg width="100%" height="100%" viewBox="0 0 400 400">
+                    <!-- Graph 节点连线 -->
+                    <path class="graph-line" d="M 200 200 L 80 100" />
+                    <path class="graph-line" d="M 200 200 L 320 100" />
+                    <path class="graph-line" d="M 200 200 L 80 300" />
+                    <path class="graph-line" d="M 200 200 L 320 300" />
+                    
+                    <!-- 动态传输的数据包 -->
+                    <circle cx="80" cy="100" r="6" class="data-packet" style="animation-delay: 0s;">
+                        <animate attributeName="cx" values="80;200" dur="2s" repeatCount="indefinite" />
+                        <animate attributeName="cy" values="100;200" dur="2s" repeatCount="indefinite" />
+                    </circle>
+                    <circle cx="320" cy="300" r="6" class="data-packet" style="animation-delay: 0.6s;">
+                        <animate attributeName="cx" values="320;200" dur="2s" repeatCount="indefinite" />
+                        <animate attributeName="cy" values="300;200" dur="2s" repeatCount="indefinite" />
+                    </circle>
+
+                    <!-- 节点实体 -->
+                    <!-- 中心 Copilot 节点 -->
+                    <circle cx="200" cy="200" r="45" class="graph-node-center" />
+                    <text x="200" y="205" fill="#fff" text-anchor="middle" font-weight="bold" font-size="16">Copilot</text>
+                    
+                    <!-- 外围节点 -->
+                    <circle cx="80" cy="100" r="30" class="graph-node" />
+                    <text x="80" y="105" fill="var(--text-main)" text-anchor="middle" font-size="13" font-weight="500">邮件</text>
+                    
+                    <circle cx="320" cy="100" r="30" class="graph-node" />
+                    <text x="320" y="105" fill="var(--text-main)" text-anchor="middle" font-size="13" font-weight="500">会议</text>
+                    
+                    <circle cx="80" cy="300" r="30" class="graph-node" />
+                    <text x="80" y="305" fill="var(--text-main)" text-anchor="middle" font-size="13" font-weight="500">Word</text>
+                    
+                    <circle cx="320" cy="300" r="30" class="graph-node" />
+                    <text x="320" y="305" fill="var(--text-main)" text-anchor="middle" font-size="13" font-weight="500">PPT</text>
+                    
+                    <!-- 脉冲外圈 -->
+                    <circle cx="200" cy="200" r="55" fill="none" stroke="var(--magic-primary)" stroke-width="2">
+                        <animate attributeName="r" values="45; 90" dur="2s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.6; 0" dur="2s" repeatCount="indefinite" />
+                    </circle>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Claude Sonnet 4.5 解析区 -->
+    <section class="section claude-section">
+        <div class="container">
+            <!-- 视觉动画在左边 -->
+            <div class="claude-visual reveal">
+                <div class="doc-stack">
+                    <!-- 底层文档 -->
+                    <div class="doc-layer">
+                        <div class="doc-line title"></div><div class="doc-line"></div><div class="doc-line short"></div>
+                    </div>
+                    <div class="doc-layer">
+                        <div class="doc-line title"></div><div class="doc-line"></div><div class="doc-line short"></div>
+                    </div>
+                    <div class="doc-layer">
+                        <div class="doc-line title"></div><div class="doc-line"></div><div class="doc-line short"></div>
+                    </div>
+                    <!-- 顶层文档显示图标 -->
+                    <div class="doc-layer" style="justify-content: center; align-items: center; border-color: var(--claude-primary);">
+                        <i class="fa-solid fa-file-contract" style="font-size: 3.5rem; color: var(--claude-primary); opacity: 0.8;"></i>
+                        <div style="margin-top: 15px; font-weight: bold; color: var(--text-main);">财务报表.pdf</div>
+                    </div>
+                    <!-- 扫描线光束动画 -->
+                    <div class="scanner-line"></div>
+                </div>
+            </div>
+
+            <div class="content-block reveal">
+                <span class="badge badge-claude">深度推理大师</span>
+                <h2>Claude Sonnet 4.5</h2>
+                <p class="content-desc">作为大语言模型领域的思想家，弥补了传统办公助手在长文本理解和情感捕捉上的短板。</p>
+                <ul class="feature-list">
+                    <li>
+                        <div class="icon-box claude-icon-box"><i class="fa-solid fa-book-open-reader"></i></div>
+                        <div class="feature-text">
+                            <strong>海量上下文记忆</strong>
+                            <span>一次性扫描并交叉对比数十本财报 PDF 或几十万字的代码库，找出隐藏漏洞。</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icon-box claude-icon-box"><i class="fa-solid fa-brain"></i></div>
+                        <div class="feature-text">
+                            <strong>复杂逻辑层级推理</strong>
+                            <span>擅长处理多条件约束任务，例如：基于三年预算预测明年的采购风险。</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icon-box claude-icon-box"><i class="fa-solid fa-pen-nib"></i></div>
+                        <div class="feature-text">
+                            <strong>人类级别高情商润色</strong>
+                            <span>拒绝机器味。生成道歉信、跨文化邮件、高管演讲稿时，语调自然、措辞细腻。</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 滚动视差与元素进入动画侦听
+        document.addEventListener('DOMContentLoaded', () => {
+            const reveals = document.querySelectorAll('.reveal');
+
+            const revealOnScroll = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    } else {
+                        // 移除 active 类以实现反复触发动画
+                        entry.target.classList.remove('active');
+                    }
+                });
+            }, {
+                threshold: 0.15 
+            });
+
+            reveals.forEach(reveal => {
+                revealOnScroll.observe(reveal);
+            });
+        });
+    </script>
+</body>
+</html>

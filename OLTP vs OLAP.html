@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据库核心概念：OLTP vs OLAP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: #f1f5f9; }
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        .bg-grid {
+            background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:HireRightName msdt:dt="string">Not Found</mso:HireRightName>
+<mso:Request_x0023_ msdt:dt="string">Not Found</mso:Request_x0023_>
+<mso:Location msdt:dt="string">Not Found</mso:Location>
+<mso:RequestBy msdt:dt="string">Not Found</mso:RequestBy>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="text-slate-800 min-h-screen p-4 md:p-8 bg-grid flex justify-center items-start">
+
+    <div class="max-w-6xl w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+        
+        <!-- Header -->
+        <div class="bg-slate-900 text-white px-8 py-10 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIyIiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg==')]"></div>
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-4 relative z-10 tracking-tight">OLTP <span class="text-slate-400 font-light mx-2">vs</span> OLAP</h1>
+            <p class="text-lg text-slate-300 max-w-2xl mx-auto relative z-10">一句话口诀：<strong class="text-blue-400">OLTP 负责“把业务跑起来”</strong>，<strong class="text-emerald-400">OLAP 负责“把业务看清楚”</strong>。</p>
+        </div>
+
+        <div class="p-8">
+            <!-- 核心概念对比 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                
+                <!-- OLTP Card -->
+                <div class="bg-blue-50/50 rounded-2xl border-2 border-blue-200 p-6 hover-lift relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 text-blue-100 opacity-50">
+                        <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+                    </div>
+                    
+                    <h2 class="text-2xl font-bold text-blue-800 mb-2 flex items-center">
+                        <span class="bg-blue-600 text-white text-xs px-2 py-1 rounded mr-3 uppercase tracking-wider">联机事务处理</span>
+                        OLTP
+                    </h2>
+                    <p class="text-sm text-blue-600 font-medium mb-6">Online Transaction Processing</p>
+                    
+                    <p class="text-slate-700 mb-6 text-sm leading-relaxed">
+                        **定位：** 业务系统的“心脏”。专注于处理日常、高频、快速的事务操作（增、删、改、查）。核心任务是保证数据在极高并发下的**绝对准确性和一致性 (ACID)**。
+                    </p>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center text-sm bg-white p-2 rounded shadow-sm">
+                            <span class="w-8 text-center text-xl mr-2">⏱️</span>
+                            <div><span class="font-bold text-slate-800">响应要求：</span>毫秒级极速响应</div>
+                        </div>
+                        <div class="flex items-center text-sm bg-white p-2 rounded shadow-sm">
+                            <span class="w-8 text-center text-xl mr-2">📊</span>
+                            <div><span class="font-bold text-slate-800">数据操作：</span>大量小规模的 INSERT, UPDATE, DELETE</div>
+                        </div>
+                        <div class="flex items-center text-sm bg-white p-2 rounded shadow-sm">
+                            <span class="w-8 text-center text-xl mr-2">💾</span>
+                            <div><span class="font-bold text-slate-800">存储格式：</span>行式存储 (Row-based)，适合单条记录读写</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OLAP Card -->
+                <div class="bg-emerald-50/50 rounded-2xl border-2 border-emerald-200 p-6 hover-lift relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 text-emerald-100 opacity-50">
+                        <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+                    </div>
+
+                    <h2 class="text-2xl font-bold text-emerald-800 mb-2 flex items-center">
+                        <span class="bg-emerald-600 text-white text-xs px-2 py-1 rounded mr-3 uppercase tracking-wider">联机分析处理</span>
+                        OLAP
+                    </h2>
+                    <p class="text-sm text-emerald-600 font-medium mb-6">Online Analytical Processing</p>
+                    
+                    <p class="text-slate-700 mb-6 text-sm leading-relaxed">
+                        **定位：** 决策层的大脑。专注于处理海量历史数据的复杂查询与分析。通常数据来源于多个 OLTP 系统，核心任务是**提供报表、趋势预测和商业洞察**。
+                    </p>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center text-sm bg-white p-2 rounded shadow-sm">
+                            <span class="w-8 text-center text-xl mr-2">⌛</span>
+                            <div><span class="font-bold text-slate-800">响应要求：</span>秒级到分钟级（取决于数据量级）</div>
+                        </div>
+                        <div class="flex items-center text-sm bg-white p-2 rounded shadow-sm">
+                            <span class="w-8 text-center text-xl mr-2">📈</span>
+                            <div><span class="font-bold text-slate-800">数据操作：</span>极少更新，主要是海量数据的 SELECT (聚合/关联)</div>
+                        </div>
+                        <div class="flex items-center text-sm bg-white p-2 rounded shadow-sm">
+                            <span class="w-8 text-center text-xl mr-2">🗄️</span>
+                            <div><span class="font-bold text-slate-800">存储格式：</span>列式存储 (Column-based)，如 Parquet，极速统计特定字段</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 应用场景对比 -->
+            <div class="mb-12">
+                <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center">
+                    <span class="mr-2">🎯</span> 典型业务场景
+                </h3>
+                <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-600 uppercase font-bold text-xs">
+                            <tr>
+                                <th class="px-6 py-4 w-1/2 border-r border-slate-200">OLTP (业务场景)</th>
+                                <th class="px-6 py-4 w-1/2">OLAP (分析场景)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="hover:bg-white transition-colors">
+                                <td class="px-6 py-4 border-r border-slate-200">
+                                    <strong class="text-blue-700">🛒 电商购物：</strong> 用户点击“立即下单”、扣减库存、生成订单记录、支付结算。
+                                </td>
+                                <td class="px-6 py-4">
+                                    <strong class="text-emerald-700">📊 销售复盘：</strong> 统计“双十一”期间各省份的销售额总和、转化率及同比爆款商品。
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-white transition-colors">
+                                <td class="px-6 py-4 border-r border-slate-200">
+                                    <strong class="text-blue-700">🏦 银行系统：</strong> A 账户给 B 账户实时转账 1000 元（强一致性，绝不能出错）。
+                                </td>
+                                <td class="px-6 py-4">
+                                    <strong class="text-emerald-700">📉 风险控制：</strong> 分析过去 5 年所有信用卡用户的刷卡行为，训练反欺诈模型。
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-white transition-colors">
+                                <td class="px-6 py-4 border-r border-slate-200">
+                                    <strong class="text-blue-700">🎫 订票系统：</strong> 春运期间，几万人同时抢某一趟高铁的最后一张票（高并发更新）。
+                                </td>
+                                <td class="px-6 py-4">
+                                    <strong class="text-emerald-700">🗺️ 运力调度：</strong> 分析全网过去 3 个月各站点的客流热力图，为加开列车提供决策依据。
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 主流厂商与产品矩阵 -->
+            <div>
+                <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center">
+                    <span class="mr-2">🏭</span> 主流厂商与代表产品
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- OLTP Vendors -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                        <div class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4 border-b pb-2">OLTP (关系型数据库/业务库)</div>
+                        <ul class="space-y-3">
+                            <li class="flex items-center p-2 rounded hover:bg-slate-50 transition">
+                                <span class="w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-600 font-bold rounded mr-3">Ms</span>
+                                <div><strong class="text-slate-800">Microsoft SQL Server</strong> / Azure SQL</div>
+                            </li>
+                            <li class="flex items-center p-2 rounded hover:bg-slate-50 transition">
+                                <span class="w-8 h-8 flex items-center justify-center bg-orange-100 text-orange-600 font-bold rounded mr-3">My</span>
+                                <div><strong class="text-slate-800">MySQL</strong> (互联网业务绝对主流)</div>
+                            </li>
+                            <li class="flex items-center p-2 rounded hover:bg-slate-50 transition">
+                                <span class="w-8 h-8 flex items-center justify-center bg-indigo-100 text-indigo-600 font-bold rounded mr-3">Pg</span>
+                                <div><strong class="text-slate-800">PostgreSQL</strong> (强大的开源关系型)</div>
+                            </li>
+                            <li class="flex items-center p-2 rounded hover:bg-slate-50 transition">
+                                <span class="w-8 h-8 flex items-center justify-center bg-red-100 text-red-600 font-bold rounded mr-3">Or</span>
+                                <div><strong class="text-slate-800">Oracle Database</strong> (传统金融/大型政企霸主)</div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- OLAP Vendors -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                        <div class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4 border-b pb-2">OLAP (数据仓库/大数据平台)</div>
+                        <ul class="space-y-3">
+                            <li class="flex items-center p-2 rounded hover:bg-slate-50 transition">
+                                <span class="w-8 h-8 flex items-center justify-center bg-teal-100 text-teal-600 font-bold rounded mr-3">Fb</span>
+                                <div><strong class="text-slate-800">Microsoft Fabric</strong> (含 Synapse 数仓/Lakehouse)</div>
+                            </li>
+                            <li class="flex items-center p-2 rounded hover:bg-slate-50 transition">
+                                <span class="w-8 h-8 flex items-center justify-center bg-cyan-100 text-cyan-600 font-bold rounded mr-3">Sn</span>
+                                <div><strong class="text-slate-800">Snowflake</strong> (云原生数仓巨头)</div>
+                            </li>
+                            <li class="flex items-center p-2 rounded hover:bg-slate-50 transition">
+                                <span class="w-8 h-8 flex items-center justify-center bg-purple-100 text-purple-600 font-bold rounded mr-3">BQ</span>
+                                <div><strong class="text-slate-800">Google BigQuery</strong> / Amazon Redshift</div>
+                            </li>
+                            <li class="flex items-center p-2 rounded hover:bg-slate-50 transition">
+                                <span class="w-8 h-8 flex items-center justify-center bg-yellow-100 text-yellow-600 font-bold rounded mr-3">Ch</span>
+                                <div><strong class="text-slate-800">ClickHouse</strong> (开源界极速查询的新星)</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Future Trend Note -->
+            <div class="mt-8 bg-gradient-to-r from-slate-800 to-slate-900 rounded-xl p-6 text-white shadow-lg flex items-center">
+                <div class="text-4xl mr-4">🔮</div>
+                <div>
+                    <h4 class="font-bold text-lg mb-1">行业前沿：HTAP 的崛起</h4>
+                    <p class="text-sm text-slate-300">
+                        传统架构需要通过复杂的 ETL 将数据从 OLTP 搬运到 OLAP。现在，业界正在流行 **HTAP (混合事务/分析处理)**。例如国产的 <strong class="text-white">TiDB</strong>，或者利用 <strong class="text-white">Microsoft Fabric 的 Mirroring（镜像）</strong>技术，旨在让企业在同一个平台上既能处理高并发业务，又能做秒级实时分析！
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

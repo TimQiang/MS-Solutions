@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Azure 系统架构全景图</title>
+
+<style>
+body{
+font-family:Segoe UI;
+background:#F5F7FA;
+padding:40px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+}
+
+.layer{
+background:white;
+padding:25px;
+border-radius:16px;
+margin-bottom:15px;
+box-shadow:0 4px 10px rgba(0,0,0,0.08);
+border-left:8px solid #0078D4;
+}
+
+.layer h2{
+margin:0 0 10px 0;
+}
+
+.desc{
+color:#475569;
+margin-bottom:10px;
+}
+
+.product{
+color:#0078D4;
+font-weight:600;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Microsoft Azure 云系统架构分层模型</h1>
+
+<div class="layer">
+<h2>① 应用层 (Application Layer)</h2>
+<div class="desc">
+用于运行企业业务系统 Web / Mobile / ERP / CRM
+</div>
+<div class="product">
+Azure App Service<br>
+Azure API Management<br>
+Static Web Apps
+</div>
+</div>
+
+<div class="layer">
+<h2>② AI 决策层 (AI Intelligence Layer)</h2>
+<div class="desc">
+用于企业 AI Copilot / Agent / 预测分析
+</div>
+<div class="product">
+Azure OpenAI<br>
+Azure Machine Learning<br>
+Azure Databricks
+</div>
+</div>
+
+<div class="layer">
+<h2>③ 数据分析层 (Analytics Layer)</h2>
+<div class="desc">
+用于 BI分析 / 实时数据洞察
+</div>
+<div class="product">
+Azure Synapse Analytics<br>
+Azure Stream Analytics<br>
+Power BI
+</div>
+</div>
+
+<div class="layer">
+<h2>④ 数据平台层 (Data Platform Layer)</h2>
+<div class="desc">
+用于数据存储 / ETL / Lakehouse
+</div>
+<div class="product">
+Azure Data Factory<br>
+Azure Data Lake Storage<br>
+Cosmos DB
+</div>
+</div>
+
+<div class="layer">
+<h2>⑤ 计算资源层 (Compute Layer)</h2>
+<div class="desc">
+用于应用运行 / Spark计算 / VM
+</div>
+<div class="product">
+Virtual Machines<br>
+Azure Kubernetes Service<br>
+Azure Functions
+</div>
+</div>
+
+<div class="layer">
+<h2>⑥ 网络连接层 (Networking Layer)</h2>
+<div class="desc">
+用于企业系统访问 Azure
+</div>
+<div class="product">
+Virtual Network<br>
+ExpressRoute<br>
+Load Balancer
+</div>
+</div>
+
+<div class="layer">
+<h2>⑦ 安全治理层 (Security & Governance)</h2>
+<div class="desc">
+用于数据权限 / 合规 / 监控
+</div>
+<div class="product">
+Microsoft Defender<br>
+Azure Key Vault<br>
+Microsoft Sentinel
+</div>
+</div>
+
+</div>
+
+</body>
+</html>
